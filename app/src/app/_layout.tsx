@@ -10,10 +10,9 @@ import { AppState } from 'react-native';
 import { Intro } from '@/ui/intro';
 import { C } from '@/ui/kit';
 import { setPending, usePending } from '@/lib/pending';
-import { lock, refresh, start, useStore } from '@/lib/store';
+import { getState, lock, refresh, start, useStore } from '@/lib/store';
 
 void SplashScreen.preventAutoHideAsync();
-const LOCK_AFTER = 60_000;
 
 export default function Layout() {
   const [fonts, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
@@ -27,7 +26,7 @@ export default function Layout() {
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'background') left = Date.now();
       if (s === 'active' && left) {
-        if (Date.now() - left > LOCK_AFTER) lock();
+        if (Date.now() - left >= getState().lockAfter * 1000) lock();
         else void refresh();
         left = 0;
       }
@@ -63,6 +62,10 @@ export default function Layout() {
           <Stack.Screen name="stopped" options={{ animation: 'fade' }} />
           <Stack.Screen name="tx" />
           <Stack.Screen name="track" />
+          <Stack.Screen name="account" />
+          <Stack.Screen name="secret" />
+          <Stack.Screen name="coin" />
+          <Stack.Screen name="pay" />
           <Stack.Screen name="receive" />
           <Stack.Screen name="scan" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="contract" />

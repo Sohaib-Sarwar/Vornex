@@ -1,20 +1,21 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Share, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 import type { Hex } from 'viem';
+import { COINS, NETS } from '@/lib/coins';
 import { useLocal } from '@/lib/currency';
 import { usd } from '@/lib/money';
 import { linkFor } from '@/lib/relay';
 import { personById, settleLink, short, useStore } from '@/lib/store';
 import { failure } from '@/lib/words';
-import { Avatar, Btn, C, Icon, IconBtn, IMG, Line, SwapMark, T } from '@/ui/kit';
-import { left, statusText, useNow, when } from '@/ui/parts';
+import { Avatar, Badged, Btn, C, IconBtn, IMG, Line, SwapMark, T } from '@/ui/kit';
+import { left, netOf, statusText, sumOf, useNow, when } from '@/ui/parts';
 import { Header, Page } from '@/ui/screen';
 
 export default function Transaction() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const { txs, mode, address: mine } = useStore();
+  const { txs, mode, address: mine, others } = useStore();
   const local = useLocal();
   const now = useNow(10_000);
   const t = txs.find((x) => x.id === id);
@@ -58,27 +59,27 @@ export default function Transaction() {
   }
 
   const hash = t.endHash ?? t.hash;
-  const from = t.kind === 'in' ? t.address : mine, to = t.kind === 'in' ? mine : t.address;
-  const good = t.kind === 'in' || ['complete', 'claimed', 'pending'].includes(t.status);
+  const net = NETS[netOf(t)], them = t.other ?? t.address, me = t.coin && net.family !== 'evm' ? others[net.family] : mine;
+  const from = t.kind === 'in' ? them : me, to = t.kind === 'in' ? me : them;
+  const track = () => (hash && netOf(t) !== 'base' ? void Linking.openURL(net.tx(hash)) : router.push({ pathname: '/track', params: hash ? { hash } : {} }));
   const title = t.kind === 'swap' ? (t.status === 'failed' ? 'Swap failed' : t.status === 'pending' ? 'Swapping' : 'You got') : t.kind === 'in' ? `${t.name} sent you` : t.status === 'claimed' ? `${t.name} got it` : t.status === 'complete' ? `Sent to ${t.name}` : t.status === 'pending' ? `Sending to ${t.name}` : statusText(t);
   return (
-    <Page light footer={<><Btn title={demo ? 'See a live transaction' : 'Track on the blockchain'} disabled={!demo && !hash} onPress={() => router.push({ pathname: '/track', params: hash ? { hash } : {} })} /><Btn kind="plain" title="Done" onPress={() => router.dismissTo('/home')} /></>}>
+    <Page light footer={<><Btn title={demo ? 'See a live transaction' : 'Track on the blockchain'} disabled={!demo && !hash} onPress={track} /><Btn kind="plain" title="Done" onPress={() => router.dismissTo('/home')} /></>}>
       <Header light title="Receipt" />
       <View style={{ alignItems: 'center', marginTop: 14 }}>
-        <View>{t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} size={96} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} size={92} />}
-          {t.kind !== 'swap' && <View style={{ position: 'absolute', right: -4, bottom: -4, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: C.white, backgroundColor: good ? C.ink : C.grey, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.kind === 'in' ? 'down' : t.status === 'pending' ? 'up' : good ? 'check' : 'back'} size={16} c={C.white} w={2.4} /></View>}
-        </View>
+        <Badged n={netOf(t)} size={84}>{t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} size={84} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} size={84} />}</Badged>
         <T size={18} c={C.grey} center style={{ marginTop: 20 }}>{title}</T>
-        <T size={t.kind === 'swap' ? 40 : 58} w="m" adjustsFontSizeToFit numberOfLines={1}>{t.kind === 'swap' ? t.get : amount}</T>
-        <T size={17} c={C.grey}>{t.kind === 'swap' ? `for ${t.pay}` : local.show(BigInt(t.amount)) ?? ''}</T>
+        <T size={t.kind === 'swap' || t.coin ? 40 : 58} w="m" adjustsFontSizeToFit numberOfLines={1}>{sumOf(t)}</T>
+        <T size={17} c={C.grey}>{t.kind === 'swap' ? `for ${t.pay}` : t.amount === '0' ? '' : [t.coin && amount, local.show(BigInt(t.amount))].filter(Boolean).join(', ')}</T>
       </View>
       <View style={{ marginTop: 20, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 8 }}>
         <Line label="Status" value={statusText(t)} />
         <Line label="When" value={`${when(t.at).replace(/^[ty]/, (c) => c.toUpperCase())}, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`} />
         {t.kind !== 'swap' && from && <Line label="From" value={short(from)} />}
         {t.kind !== 'swap' && to && <Line label="To" value={short(to)} />}
-        <Line label="Fee" value={t.kind === 'swap' ? '0.3% pool fee' : 'None'} />
-        <Line label="Network" value="Base Sepolia" />
+        <Line label="Fee" value={t.kind === 'swap' ? '0.3% pool fee' : t.coin ? (t.kind === 'in' ? 'Paid by the sender' : `Network fee, in ${COINS[t.coin === 'usdt' ? 'trx' : t.coin].symbol}`) : 'None'} />
+        <Line label="Network" value={`${net.name} (${net.test})`} />
+        <Line label="Type" value={COINS[t.coin ?? 'usdc'].kind} />
         <Line label="Transaction hash" value={hash ? short(hash) : demo ? 'Sample payment' : 'Waiting'} />
       </View>
     </Page>

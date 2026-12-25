@@ -1,7 +1,8 @@
-import { containsSecret, parseClaimLink } from '@vornex/core';
+import { containsSecret, parseClaimLink, readAddress } from '@vornex/core';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
 
 export type Code =
+  | { kind: 'other'; family: 'btc' | 'tron' | 'sol'; address: string }
   | { kind: 'address'; address: Address }
   | { kind: 'payment'; token: Address; to: Address; amount: bigint | null }
   | { kind: 'claim'; id: Hex; secret: Hex }
@@ -34,6 +35,8 @@ export function readCode(text: string, chainId: number): Code {
     // Mixed-case addresses carry a checksum. A wrong one means a typo or a tampered address.
     return isAddress(input) ? { kind: 'address', address: getAddress(input) } : { kind: 'problem', reason: 'checksum' };
   }
+  const other = readAddress(input.replace(/^(bitcoin|tron|solana):/i, '').split('?')[0]!);
+  if (other && other.family !== 'evm') return { kind: 'other', family: other.family, address: other.address };
   if (containsSecret(input)) return { kind: 'problem', reason: 'secret' };
   return { kind: 'problem', reason: 'unknown' };
 }

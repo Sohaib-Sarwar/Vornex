@@ -1,15 +1,15 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pressKey } from '@/lib/money';
 import { usePrices } from '@/lib/prices';
 import { confirmPerson } from '@/lib/quick';
-import type { Coin } from '@/lib/rates';
+import { COIN_IDS, isCoinId, NETS, type Coin } from '@/lib/coins';
 import { balanceOf, quoteSwap, swap, useStore } from '@/lib/store';
 import { COINS, fromUnits, minimumOut, toUnits, worth } from '@/lib/swap';
 import { failure } from '@/lib/words';
-import { Btn, C, CoinMark, GLASS, Icon, IMG, Line, Press, T } from '@/ui/kit';
+import { Btn, C, CoinOn, GLASS, Icon, IMG, Line, Press, T } from '@/ui/kit';
 import { Keypad } from '@/ui/keypad';
 import { Header, Page } from '@/ui/screen';
 import { Choice, Sheet } from '@/ui/sheet';
@@ -17,9 +17,10 @@ import { Choice, Sheet } from '@/ui/sheet';
 export default function Swap() {
   const s = useStore();
   const { prices } = usePrices();
+  const { from: given } = useLocalSearchParams<{ from?: string }>();
   const demo = s.mode === 'demo';
-  const [from, setFrom] = useState<Coin>('usdc');
-  const [to, setTo] = useState<Coin>('eth');
+  const [from, setFrom] = useState<Coin>(isCoinId(given) ? given : 'usdc');
+  const [to, setTo] = useState<Coin>(given === 'eth' ? 'usdc' : 'eth');
   const [text, setText] = useState('0');
   const [priced, setPriced] = useState<{ key: string; pair: string; put: bigint; out: bigint } | null>(null);
   const [error, setError] = useState<string>();
@@ -30,7 +31,7 @@ export default function Swap() {
   const key = `${from}>${to}:${amount}`;
   const quote = priced?.key === key ? priced.out : null; // a price counts only for the exact trade it was made for
   const seen = amount > 0n && priced?.pair === from + to ? priced : null; // shown, dimmed, until the new price arrives
-  const coins: Coin[] = demo ? ['usdc', 'eth', 'btc'] : ['usdc', 'eth'];
+  const coins: Coin[] = demo ? COIN_IDS : ['usdc', 'eth'];
 
   useEffect(() => {
     if (amount === 0n) return;
@@ -70,7 +71,7 @@ export default function Swap() {
         <T size={14} c={dark ? C.soft : C.grey} numberOfLines={1}>{note}</T>
       </View>
       <Press accessibilityLabel={`${side === 'from' ? 'Pay with' : 'Get'} ${COINS[coin].symbol}. Change`} onPress={() => setPick(side)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 24, paddingLeft: 6, paddingRight: 14, backgroundColor: dark ? 'rgba(255,255,255,0.16)' : C.mist }}>
-        <CoinMark c={coin} size={36} /><T size={16} w="s" c={dark ? C.white : C.ink}>{COINS[coin].symbol}</T>
+        <CoinOn c={coin} size={34} ring={dark ? '#3A4A6B' : C.mist} /><T size={16} w="s" c={dark ? C.white : C.ink}>{COINS[coin].symbol}</T>
       </Press>
     </View>
   );
@@ -97,12 +98,12 @@ export default function Swap() {
               <Line dark label="Rate with fee" value={rate} />
               <Line dark label="At least" value={`${fromUnits(minimumOut(seen.out), to)} ${COINS[to].symbol}`} />
             </>
-          ) : <T size={15} c={C.steel} center>{demo ? 'Live market rate' : 'Uniswap test pool'}</T>}
+          ) : <T size={15} c={C.steel} center>{demo ? 'Live market price' : 'Uniswap test pool'}</T>}
         </View>
       </View>
       <Sheet open={!!pick} onClose={() => setPick(null)} title={pick === 'from' ? 'Pay with' : 'Get'}>
         <View style={{ height: 8 }} />
-        {coins.map((c) => <Choice key={c} mark={<CoinMark c={c} size={48} />} title={COINS[c].name} note={`${fromUnits(balanceOf(s, c), c)} ${COINS[c].symbol}`} on={c === (pick === 'from' ? from : to)} onPress={() => choose(c)} />)}
+        {coins.map((c) => <Choice key={c} mark={<CoinOn c={c} />} title={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}`} note={`${fromUnits(balanceOf(s, c), c)} available`} on={c === (pick === 'from' ? from : to)} onPress={() => choose(c)} />)}
       </Sheet>
     </Page>
   );

@@ -2,9 +2,11 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { COINS, NETS } from '@/lib/coins';
 import { usd } from '@/lib/money';
 import { personById, type Tx } from '@/lib/store';
-import { Avatar, C, Icon, IMG, Press, SwapMark, T } from './kit';
+import { fromUnits } from '@/lib/swap';
+import { Avatar, Badged, C, Icon, IMG, NetMark, Press, SwapMark, T } from './kit';
 
 export function when(at: number, now = Date.now()): string {
   const day = (t: number) => new Date(t).setHours(0, 0, 0, 0);
@@ -32,18 +34,25 @@ export const STATUS: Record<Tx['status'], string> = {
 };
 export const statusText = (t: Tx) => (t.kind === 'in' ? 'Received' : t.kind === 'swap' && t.status !== 'failed' ? (t.status === 'pending' ? 'Swapping' : 'Swapped') : STATUS[t.status]);
 
+export const netOf = (t: Tx) => COINS[t.coin ?? 'usdc'].net;
+/** What moved, in its own coin. USDC is shown as dollars. */
+export const sumOf = (t: Tx) => (t.kind === 'swap' ? t.get! : t.coin ? `${fromUnits(BigInt(t.units!), t.coin)} ${COINS[t.coin].symbol}` : usd(BigInt(t.amount)));
+
 export function TxRow({ t }: { t: Tx }) {
-  const amount = t.kind === 'swap' ? t.get! : usd(BigInt(t.amount));
+  const amount = sumOf(t);
   const back = t.status === 'cancelled' || t.status === 'returned' || t.status === 'failed';
   return (
-    <Press onPress={() => router.push({ pathname: '/tx', params: { id: t.id } })} accessibilityLabel={`${t.name}, ${statusText(t)}, ${amount}`}
+    <Press onPress={() => router.push({ pathname: '/tx', params: { id: t.id } })} accessibilityLabel={`${t.name}, ${statusText(t)}, ${amount} on ${NETS[netOf(t)].name}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingVertical: 8 }}>
-      {t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} />}
+      {t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} /> : <Badged c={t.coin ?? 'usdc'} size={48}><Avatar name={t.name} photo={personById(t.personId)?.photo} /></Badged>}
       <View style={{ flex: 1 }}>
         <T size={17} w="m" numberOfLines={1}>{t.name}</T>
-        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)} {t.status === 'waiting' ? '' : when(t.at)}</T>
+        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)}{t.status === 'waiting' ? '' : ` ${when(t.at)}`}</T>
       </View>
-      <T size={17} w="m" c={back ? C.grey : C.ink}>{t.kind === 'in' || t.kind === 'swap' ? '+' : ''}{amount}</T>
+      <View style={{ alignItems: 'flex-end' }}>
+        <T size={17} w="m" c={back ? C.grey : C.ink}>{t.kind === 'in' || t.kind === 'swap' ? '+' : ''}{amount}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><NetMark n={netOf(t)} size={14} /><T size={14} c={C.grey}>{NETS[netOf(t)].name}</T></View>
+      </View>
     </Press>
   );
 }

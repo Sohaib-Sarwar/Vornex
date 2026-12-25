@@ -3,7 +3,8 @@
  *   1. CoinGecko: coin prices, 24-hour change and exchange rates in one request.
  *   2. Coinbase: used when CoinGecko is down or its free limit is reached.
  */
-export type Coin = 'usdc' | 'eth' | 'btc';
+import type { Coin } from './coins.ts';
+export type { Coin };
 export interface Quote { usd: number; change: number | null }
 
 /** [name, symbol, decimals, rough rate per dollar]. The rough rate only catches absurd answers. */
@@ -18,9 +19,10 @@ export const CODES = Object.keys(CURRENCIES) as Currency[];
 
 export interface Prices { fiat: Record<Currency, number>; coins: Record<Coin, Quote>; at: number; source: 'CoinGecko' | 'Coinbase' }
 
-const IDS: Record<Coin, string> = { usdc: 'usd-coin', eth: 'ethereum', btc: 'bitcoin' };
+export const IDS: Record<Coin, string> = { usdc: 'usd-coin', usdt: 'tether', eth: 'ethereum', eth1: 'ethereum', btc: 'bitcoin', bnb: 'binancecoin', sol: 'solana', trx: 'tron' };
+const ALL = [...new Set(Object.values(IDS))].join(',');
 export const GECKO =
-  `https://api.coingecko.com/api/v3/simple/price?ids=usd-coin,ethereum,bitcoin&vs_currencies=${CODES.join(',').toLowerCase()}&include_24hr_change=true&include_last_updated_at=true`;
+  `https://api.coingecko.com/api/v3/simple/price?ids=${ALL}&vs_currencies=${CODES.join(',').toLowerCase()}&include_24hr_change=true&include_last_updated_at=true`;
 export const COINBASE = 'https://api.coinbase.com/v2/exchange-rates?currency=USD';
 
 const num = (v: unknown): number => {
@@ -41,6 +43,8 @@ function check(p: Prices): Prices {
 }
 const eachFiat = (rate: (c: Currency) => number) => Object.fromEntries(CODES.map((c) => [c, rate(c)])) as Record<Currency, number>;
 
+const eachCoin = (quote: (c: Coin) => Quote) => Object.fromEntries((Object.keys(IDS) as Coin[]).map((c) => [c, quote(c)])) as Record<Coin, Quote>;
+
 type Json = Record<string, Record<string, unknown> | undefined>;
 
 export function fromGecko(json: unknown): Prices {
@@ -49,7 +53,7 @@ export function fromGecko(json: unknown): Prices {
   const usdc = quote('usdc');
   return check({
     fiat: eachFiat((c) => num(j[IDS.usdc]?.[c.toLowerCase()]) / usdc.usd),
-    coins: { usdc, eth: quote('eth'), btc: quote('btc') },
+    coins: { ...eachCoin(quote), usdc },
     at: num(j[IDS.usdc]?.last_updated_at) * 1000,
     source: 'CoinGecko',
   });
@@ -57,10 +61,11 @@ export function fromGecko(json: unknown): Prices {
 
 export function fromCoinbase(json: unknown, now: number): Prices {
   const r = (json as { data?: { rates?: Record<string, unknown> } }).data?.rates ?? {};
-  const inverse = (k: string): Quote => ({ usd: 1 / num(r[k]), change: null });
+  // Coinbase does not list every coin. A coin without a price shows none, and cannot be swapped.
+  const inverse = (k: string): Quote => ({ usd: r[k] === undefined ? 0 : 1 / num(r[k]), change: null });
   return check({
     fiat: eachFiat((c) => (c === 'USD' ? 1 : num(r[c]))),
-    coins: { usdc: inverse('USDC'), eth: inverse('ETH'), btc: inverse('BTC') },
+    coins: eachCoin((c) => inverse(c === 'eth1' ? 'ETH' : c.toUpperCase())),
     at: now,
     source: 'Coinbase',
   });
@@ -78,7 +83,7 @@ export async function loadPrices(get: Get, now: () => number): Promise<Prices> {
 
 // --- converter ------------------------------------------------------------------------------
 export type Unit = Currency | Coin;
-export const isCoin = (u: Unit): u is Coin => u === 'usdc' || u === 'eth' || u === 'btc';
+export const isCoin = (u: Unit): u is Coin => u in IDS;
 const inDollars = (u: Unit, p: Prices): number => (isCoin(u) ? p.coins[u].usd : 1 / p.fiat[u]);
 export const convert = (amount: number, from: Unit, to: Unit, p: Prices): number => (amount * inDollars(from, p)) / inDollars(to, p);
 

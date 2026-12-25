@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocal } from '@/lib/currency';
 import { usdParts } from '@/lib/money';
 import { refreshPrices, usePrices } from '@/lib/prices';
-import type { Coin } from '@/lib/rates';
+import { COIN_IDS, COINS, NETS } from '@/lib/coins';
 import { balanceOf, refresh, setCurrency, short, useStore } from '@/lib/store';
-import { COINS, fromUnits, worth } from '@/lib/swap';
-import { Avatar, Bg, C, CoinMark, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
+import { fromUnits, worth } from '@/lib/swap';
+import { Avatar, Bg, Btn, C, CoinOn, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
 import { Section, Ticket } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 import { Clock, useTopBar } from '@/ui/screen';
@@ -22,10 +22,12 @@ export default function Home() {
   const [picking, setPicking] = useState(false);
   const [pulling, setPulling] = useState(false);
   useFocusEffect(useCallback(() => { void refresh(); }, []));
-  const balance = BigInt(s.usdc);
+  // Everything in this wallet, in dollars. Without prices, only the digital dollars can be counted.
+  const balance = prices ? BigInt(Math.round(COIN_IDS.reduce((n, c) => n + worth(balanceOf(s, c), c, prices), 0) * 100)) * 10_000n : BigInt(s.usdc);
   const { whole, cents } = usdParts(balance);
   const waiting = s.txs.find((t) => t.status === 'waiting');
-  const coins = (['usdc', 'eth', 'btc'] as Coin[]).filter((c) => c !== 'btc' || s.mode === 'demo');
+  const [all, setAll] = useState(false);
+  const coins = all ? COIN_IDS : COIN_IDS.slice(0, 4);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
@@ -35,16 +37,16 @@ export default function Home() {
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingBottom: 48, paddingHorizontal: 22 }}>
           <Bg img={IMG.hero} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Press accessibilityLabel="Your address" onPress={() => router.push('/receive')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Press accessibilityLabel="Account" onPress={() => router.push('/account')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Avatar name="Me" photo="me" size={44} />
               <View style={{ flex: 1 }}>
-                <T size={17} w="m" c={C.white} numberOfLines={1}>{s.mode === 'demo' ? 'Sohaib’s account' : 'My wallet'}</T>
+                <T size={17} w="m" c={C.white} numberOfLines={1}>{s.name === 'My wallet' ? s.name : `${s.name}’s account`}</T>
                 <T size={14} c={C.soft} numberOfLines={1}>{short(s.address)}</T>
               </View>
             </Press>
             <IconBtn n="chat" label="Ask Vornex" onPress={() => router.push('/helper')} />
           </View>
-          <T size={15} c={C.soft} style={{ marginTop: 18 }}>Balance</T>
+          <T size={15} c={C.soft} style={{ marginTop: 18 }}>Total balance</T>
           <T size={64} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`$${whole}.${cents}`}>${whole}<T size={64} w="m" c={C.steel}>.{cents}</T></T>
           <Press onPress={() => setPicking(true)} accessibilityLabel={`Shown in ${local.code}. Change currency`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
             <T size={17} w="m" c={C.soft}>{local.show(balance) ?? 'Test USDC'}</T>
@@ -72,22 +74,25 @@ export default function Home() {
 
           <View style={{ paddingHorizontal: 22 }}>
             <View style={{ marginTop: 10, marginBottom: 4 }}><Section title="Assets" action="Swap" strong onPress={() => router.push('/swap')} /></View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {coins.map((c) => {
-                const q = prices?.coins[c];
-                const units = balanceOf(s, c);
-                const steady = q?.change == null || Math.abs(q.change) < 0.005;
-                return (
-                  <Press key={c} accessibilityLabel={`${COINS[c].name}, ${fromUnits(units, c)}`} onPress={() => router.push('/prices')} style={{ flex: 1, borderRadius: 22, backgroundColor: C.mist, padding: 13, gap: 9 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><CoinMark c={c} size={30} /><T size={14} w="s" numberOfLines={1}>{COINS[c].symbol}</T></View>
-                    <View>
-                      <T size={16} w="s" numberOfLines={1} adjustsFontSizeToFit>{prices ? `$${worth(units, c, prices).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '…'}</T>
-                      <T size={13} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q ? ' ' : steady ? 'Steady' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T>
-                    </View>
-                  </Press>
-                );
-              })}
-            </View>
+            {coins.map((c) => {
+              const q = prices?.coins[c];
+              const units = balanceOf(s, c);
+              const steady = q?.change == null || Math.abs(q.change) < 0.005;
+              return (
+                <Press key={c} accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
+                  <CoinOn c={c} size={44} />
+                  <View style={{ flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>
+                    <T size={14} c={C.grey}>{q?.usd ? `$${q.usd.toLocaleString('en-US', { maximumFractionDigits: q.usd < 10 ? 3 : q.usd < 1000 ? 2 : 0 })}` : '…'}  <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q || steady ? '' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></T>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <T size={17} w="s">{fromUnits(units, c)}</T>
+                    <T size={14} c={C.grey}>{q?.usd ? `$${worth(units, c, prices!).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ' '}</T>
+                  </View>
+                </Press>
+              );
+            })}
+            <Btn kind="plain" title={all ? 'Show less' : `All ${COIN_IDS.length} coins`} onPress={() => setAll(!all)} />
           </View>
         </View>
       </ScrollView>

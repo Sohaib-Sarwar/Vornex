@@ -12,7 +12,7 @@ const { claimFrom } = await import('../src/lib/pending.ts');
 const { answer, readLocally } = await import('../src/lib/helper.ts');
 
 const fiat = { ...Object.fromEntries(CODES.map((c) => [c.toLowerCase(), CURRENCIES[c][3]])), usd: 0.9998, pkr: 276.5 };
-const gecko = { 'usd-coin': { ...fiat, usd_24h_change: 0, last_updated_at: 1_798_204_694 }, ethereum: { usd: 1585.82, usd_24h_change: 1.01 }, bitcoin: { usd: 49555, usd_24h_change: -1.97 } };
+const gecko = { 'usd-coin': { ...fiat, usd_24h_change: 0, last_updated_at: 1_798_204_694 }, ethereum: { usd: 1585.82, usd_24h_change: 1.01 }, bitcoin: { usd: 49555, usd_24h_change: -1.97 }, tether: { usd: 1 }, binancecoin: { usd: 467 }, solana: { usd: 61.3 }, tron: { usd: 0.28 } };
 const coinbase = { data: { rates: { ...Object.fromEntries(CODES.map((c) => [c, String(CURRENCIES[c][3])])), PKR: '276.57', ETH: '0.000631588', BTC: '0.0000202121', USDC: '1' } } };
 const ME = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
 const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
@@ -70,6 +70,16 @@ test('QR codes: wrong network, bad checksum, secrets and junk are refused', () =
   assert.equal(why('https://example.com'), 'unknown');
   assert.equal(why(`ethereum:${USDC}@84532/approve?address=${ME}&uint256=5`), 'unknown');
   assert.equal(why(`ethereum:${USDC}@84532/transfer?address=${ME}&uint256=-5`), 'unknown');
+});
+test('QR codes: Tron, Solana and Bitcoin addresses are told apart', () => {
+  const kind = (t: string) => { const c = readCode(t, 84532); return c.kind === 'other' ? c.family : c.kind; };
+  assert.equal(kind('TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH'), 'tron');
+  assert.equal(kind('solana:HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk?amount=1'), 'sol');
+  assert.equal(kind('bitcoin:tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl'), 'btc');
+  assert.equal(kind('TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdJ'), 'problem');
+});
+test('a coin without a price cannot be swapped', () => {
+  assert.throws(() => marketQuote('trx', 'usdc', 1_000_000n, fromCoinbase(coinbase, 1)), /NO_PRICE/);
 });
 test('helper drafts only what was typed, for a saved person', () => {
   assert.deepEqual(readLocally('please send 20 to ammi', ['Ammi', 'Bilal']), { contactName: 'Ammi', amount: 20_000_000n });

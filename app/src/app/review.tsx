@@ -17,7 +17,7 @@ const HOUR_NAMES = { 24: '1 day', 72: '3 days', 168: '7 days' } as const;
 
 export default function Review() {
   const q = useLocalSearchParams<{ amount: string; person?: string; to?: string; link?: string }>();
-  const { mode, quick } = useStore();
+  const { quick } = useStore();
   const local = useLocal();
   const amount = /^\d{1,20}$/.test(q.amount ?? '') ? BigInt(q.amount) : 0n;
   const person = personById(q.person);
@@ -98,7 +98,7 @@ export default function Review() {
           </>
         ) : <Line dark label="Address" value={to!.match(/.{1,6}/g)!.join(' ')} />}
         <Line dark label="Fee" value="None" />
-        <Line dark label="Network" value={mode === 'demo' ? 'Demo' : 'Base Sepolia (test)'} />
+        <Line dark label="Network" value="Base (Base Sepolia)" />
       </View>
 
       {risks?.filter((r) => r.code !== 'LOOKALIKE_ADDRESS').map((r) => (

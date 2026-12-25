@@ -15,6 +15,7 @@ import { Bg, Btn, C, Icon, IMG, Mark, Press, T, type IconName } from '@/ui/kit';
 import { Clock, Header } from '@/ui/screen';
 import { PROBLEM } from './send';
 
+const COIN_OF = { btc: 'btc', tron: 'usdt', sol: 'sol' } as const;
 const SHEET = 224;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -68,7 +69,8 @@ export default function Scan() {
       setMessage(undefined); setFound(true);
       if (seen) snap(seen);
       const [contract] = await Promise.all([code.kind === 'address' ? isContract(code.address).catch(() => false) : false, wait(seen ? 420 : 120)]);
-      if (code.kind === 'claim') router.replace({ pathname: '/claim', params: { id: code.id, secret: code.secret } });
+      if (code.kind === 'other') router.replace({ pathname: '/pay', params: { c: COIN_OF[code.family], to: code.address } });
+      else if (code.kind === 'claim') router.replace({ pathname: '/claim', params: { id: code.id, secret: code.secret } });
       else if (code.kind === 'payment' && code.token !== USDC_ADDRESS) router.replace({ pathname: '/contract', params: { address: code.token } });
       else if (code.kind === 'payment') router.replace({ pathname: '/send', params: { to: code.to, amount: code.amount?.toString() } });
       else if (contract) router.replace({ pathname: '/contract', params: { address: code.address } });

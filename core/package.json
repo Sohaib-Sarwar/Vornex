@@ -13,8 +13,11 @@
   },
   "dependencies": {
     "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.5.2",
     "@noble/hashes": "^2.5.1",
+    "@scure/base": "^2.5.1",
     "@scure/bip39": "^2.5.0",
+    "@scure/btc-signer": "^2.5.0",
     "viem": "^2.58.15"
   },
   "devDependencies": {

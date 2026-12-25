@@ -64,6 +64,7 @@ export default function Layout() {
           <Stack.Screen name="track" />
           <Stack.Screen name="account" />
           <Stack.Screen name="secret" />
+          <Stack.Screen name="security" />
           <Stack.Screen name="coin" />
           <Stack.Screen name="pay" />
           <Stack.Screen name="receive" />

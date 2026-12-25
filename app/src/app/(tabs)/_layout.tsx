@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, Icon, Press, type IconName } from '@/ui/kit';
 
-const ITEMS: Record<string, [string, IconName]> = { home: ['Home', 'home'], activity: ['Activity', 'list'], people: ['People', 'people'], security: ['Security', 'shield'] };
+const ITEMS: Record<string, [string, IconName]> = { home: ['Home', 'home'], assets: ['Assets', 'coins'], activity: ['Activity', 'list'], people: ['People', 'people'] };
 type Bar = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 function Nav({ state }: Bar) {
@@ -37,7 +37,7 @@ function Nav({ state }: Bar) {
 export default function TabsLayout() {
   return (
     <Tabs tabBar={(p) => <Nav {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.white } }}>
-      <Tabs.Screen name="home" /><Tabs.Screen name="activity" /><Tabs.Screen name="people" /><Tabs.Screen name="security" />
+      <Tabs.Screen name="home" /><Tabs.Screen name="assets" /><Tabs.Screen name="activity" /><Tabs.Screen name="people" />
     </Tabs>
   );
 }

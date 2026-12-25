@@ -2,11 +2,12 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { COINS, NETS } from '@/lib/coins';
+import { COIN_IDS, COINS, NETS, type Coin } from '@/lib/coins';
+import { usePrices } from '@/lib/prices';
 import { usd } from '@/lib/money';
-import { personById, type Tx } from '@/lib/store';
-import { fromUnits } from '@/lib/swap';
-import { Avatar, Badged, C, Icon, IMG, NetMark, Press, SwapMark, T } from './kit';
+import { balanceOf, personById, useStore, type Tx } from '@/lib/store';
+import { fromUnits, worth } from '@/lib/swap';
+import { Avatar, Badged, C, CoinOn, Icon, IMG, NetMark, Press, SwapMark, T } from './kit';
 
 export function when(at: number, now = Date.now()): string {
   const day = (t: number) => new Date(t).setHours(0, 0, 0, 0);
@@ -85,3 +86,33 @@ export const Section = ({ title, action, onPress, strong }: { title: string; act
       : <Press onPress={onPress} accessibilityLabel={action} style={{ minHeight: 48, justifyContent: 'center' }}><T size={15} w="m" c={C.grey}>{action}</T></Press>)}
   </View>
 );
+
+export const dollars = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Everything in this wallet in USDC base units, and how much that changed in a day. Null without prices. */
+export function useTotal(): { total: bigint | null; change: number | null } {
+  const s = useStore(), { prices } = usePrices();
+  if (!prices) return { total: null, change: null };
+  let now = 0, before = 0;
+  for (const c of COIN_IDS) { const v = worth(balanceOf(s, c), c, prices); now += v; before += v / (1 + (prices.coins[c].change ?? 0) / 100); }
+  return { total: BigInt(Math.round(now * 100)) * 10_000n, change: prices.source === 'CoinGecko' ? now - before : null };
+}
+
+/** A coin, the network it is on, its live price, and how much this wallet has. */
+export function CoinRow({ c }: { c: Coin }) {
+  const s = useStore(), { prices } = usePrices();
+  const q = prices?.coins[c], units = balanceOf(s, c);
+  const steady = q?.change == null || Math.abs(q.change) < 0.005;
+  return (
+    <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
+      <CoinOn c={c} size={44} />
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>
+        <T size={14} c={C.grey}>{q?.usd ? `$${q.usd.toLocaleString('en-US', { minimumFractionDigits: q.usd < 1000 ? 2 : 0, maximumFractionDigits: q.usd < 1 ? 3 : q.usd < 1000 ? 2 : 0 })}` : '…'}  <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q || steady ? '' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></T>
+      </View>
+      <View style={{ alignItems: 'flex-end' }}>
+        <T size={17} w="s">{fromUnits(units, c)}</T>
+        <T size={14} c={C.grey}>{q?.usd ? dollars(worth(units, c, prices!)) : ' '}</T>
+      </View>
+    </Press>
+  );
+}

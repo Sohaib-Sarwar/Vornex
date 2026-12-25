@@ -8,7 +8,7 @@ import { guard, type Guard } from '@/lib/native';
 import { quickReady } from '@/lib/quick';
 import { disableQuick, erase, lock, useStore } from '@/lib/store';
 import { Bg, Btn, C, Icon, IMG, Press, T } from '@/ui/kit';
-import { Clock, useTopBar } from '@/ui/screen';
+import { Clock, Header, useTopBar } from '@/ui/screen';
 
 function Dial({ value }: { value: number }) {
   const n = 40;
@@ -45,14 +45,15 @@ export default function Security() {
     <View style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
       <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ backgroundColor: C.night, paddingTop: inset.top + 16, paddingHorizontal: 22, paddingBottom: 48 }}>
+        <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingHorizontal: 22, paddingBottom: 48 }}>
           <Bg img={IMG.hero} />
-          <View accessible accessibilityRole="header" accessibilityLabel={`Security. ${good} of ${checks.length} checks passed`} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Header />
+          <View accessible accessibilityRole="header" accessibilityLabel={`Security. ${good} of ${checks.length} checks passed`} style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1 }}><T size={38} w="m" c={C.white}>Security</T><T size={16} c={C.soft} style={{ marginTop: 4 }}>{good === checks.length ? 'All checks passed' : `${good} of ${checks.length} checks passed`}</T></View>
             <View style={{ alignItems: 'center', justifyContent: 'center' }}><Dial value={good / checks.length} /><T size={34} w="m" c={C.white} style={{ position: 'absolute' }} maxFontSizeMultiplier={1}>{good}</T></View>
           </View>
         </View>
-        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 16, paddingHorizontal: 22, paddingBottom: inset.bottom + 88 }}>
+        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 16, paddingHorizontal: 22, paddingBottom: inset.bottom + 24 }}>
           {checks.map(([title, note, ok]) => (
             <View key={title} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 50 }}>
               <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: ok ? C.ink : C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n={ok ? 'check' : 'warn'} size={15} c={ok ? C.white : C.ink} w={2.4} /></View>

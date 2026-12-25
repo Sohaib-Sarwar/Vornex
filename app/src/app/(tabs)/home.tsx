@@ -4,12 +4,11 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocal } from '@/lib/currency';
 import { usdParts } from '@/lib/money';
-import { refreshPrices, usePrices } from '@/lib/prices';
-import { COIN_IDS, COINS, NETS } from '@/lib/coins';
-import { balanceOf, refresh, setCurrency, short, useStore } from '@/lib/store';
-import { fromUnits, worth } from '@/lib/swap';
-import { Avatar, Bg, Btn, C, CoinOn, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
-import { Section, Ticket } from '@/ui/parts';
+import { refreshPrices } from '@/lib/prices';
+import { COIN_IDS } from '@/lib/coins';
+import { refresh, setCurrency, short, useStore } from '@/lib/store';
+import { Avatar, Bg, Btn, C, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
+import { CoinRow, Section, Ticket, useTotal } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 import { Clock, useTopBar } from '@/ui/screen';
 
@@ -17,17 +16,14 @@ export default function Home() {
   const inset = useSafeAreaInsets();
   const top = useTopBar(C.night);
   const s = useStore();
-  const { prices } = usePrices();
   const local = useLocal();
   const [picking, setPicking] = useState(false);
   const [pulling, setPulling] = useState(false);
   useFocusEffect(useCallback(() => { void refresh(); }, []));
-  // Everything in this wallet, in dollars. Without prices, only the digital dollars can be counted.
-  const balance = prices ? BigInt(Math.round(COIN_IDS.reduce((n, c) => n + worth(balanceOf(s, c), c, prices), 0) * 100)) * 10_000n : BigInt(s.usdc);
+  const { total } = useTotal();
+  const balance = total ?? BigInt(s.usdc);
   const { whole, cents } = usdParts(balance);
   const waiting = s.txs.find((t) => t.status === 'waiting');
-  const [all, setAll] = useState(false);
-  const coins = all ? COIN_IDS : COIN_IDS.slice(0, 4);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
@@ -74,25 +70,8 @@ export default function Home() {
 
           <View style={{ paddingHorizontal: 22 }}>
             <View style={{ marginTop: 10, marginBottom: 4 }}><Section title="Assets" action="Swap" strong onPress={() => router.push('/swap')} /></View>
-            {coins.map((c) => {
-              const q = prices?.coins[c];
-              const units = balanceOf(s, c);
-              const steady = q?.change == null || Math.abs(q.change) < 0.005;
-              return (
-                <Press key={c} accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
-                  <CoinOn c={c} size={44} />
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>
-                    <T size={14} c={C.grey}>{q?.usd ? `$${q.usd.toLocaleString('en-US', { maximumFractionDigits: q.usd < 10 ? 3 : q.usd < 1000 ? 2 : 0 })}` : '…'}  <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q || steady ? '' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></T>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <T size={17} w="s">{fromUnits(units, c)}</T>
-                    <T size={14} c={C.grey}>{q?.usd ? `$${worth(units, c, prices!).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ' '}</T>
-                  </View>
-                </Press>
-              );
-            })}
-            <Btn kind="plain" title={all ? 'Show less' : `All ${COIN_IDS.length} coins`} onPress={() => setAll(!all)} />
+            {COIN_IDS.slice(0, 3).map((c) => <CoinRow key={c} c={c} />)}
+            <Btn kind="plain" title={`All ${COIN_IDS.length} coins`} onPress={() => router.navigate('/assets')} />
           </View>
         </View>
       </ScrollView>

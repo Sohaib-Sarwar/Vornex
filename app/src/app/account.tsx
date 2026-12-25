@@ -60,7 +60,7 @@ export default function Account() {
       )}
       <Group>
         <Row n="chat" title="Ask Vornex" onPress={() => router.push('/helper')} />
-        <Row n="shield" title="Security check" onPress={() => router.navigate('/security')} />
+        <Row n="shield" title="Security" onPress={() => router.push('/security')} />
       </Group>
       {!demo && <View style={{ marginTop: 12 }}><Btn kind="glass" title="Lock now" onPress={lock} /></View>}
       <T size={13} c={C.steel} center style={{ marginTop: 14 }}>Vornex {Constants.expoConfig?.version}</T>

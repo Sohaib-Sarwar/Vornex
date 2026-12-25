@@ -37,7 +37,7 @@ export default function Claim() {
       <>
         {error && <T size={15} c={C.red} center style={{ marginBottom: 6 }} accessibilityLiveRegion="polite">{error}</T>}
         {done || !open ? <Btn title="Done" onPress={() => router.dismissTo('/home')} />
-          : mode === 'demo' ? <Btn title="Leave the demo to claim" onPress={() => router.dismissTo('/security')} /> : <Btn title="Claim" busy={busy} onPress={claim} />}
+          : mode === 'demo' ? <Btn title="Leave the sample account to claim" onPress={() => { router.dismissTo('/home'); router.push('/security'); }} /> : <Btn title="Claim" busy={busy} onPress={claim} />}
       </>
     }>
       <Header light title={done ? 'Claimed' : 'Money for you'} />

@@ -35,7 +35,7 @@ export const demoPeople = (): Person[] => [
 const H = 3_600_000;
 const D = 24 * H;
 /** Raised whenever the sample changes, so a phone with an older one starts it again. */
-export const SAMPLE = 3;
+export const SAMPLE = 4;
 export const demoSaved = (): Saved[] => [{ id: 's1', label: 'Freelance pay', coin: 'usdt', amount: '0' }, { id: 's2', label: 'Rent share', coin: 'usdc', amount: '150000000' }];
 /** Sample history. It carries no transaction hashes, because none of it is on the blockchain. */
 export const demoTxs = (now: number): Tx[] => {
@@ -44,7 +44,6 @@ export const demoTxs = (now: number): Tx[] => {
   const coin = (id: string, kind: 'in' | 'out', who: Name, c: Coin, units: string, dollars: number, ago: number): Tx =>
     ({ ...pay(id, kind, who, dollars, ago), coin: c, units, address: undefined, other: c === 'bnb' || c === 'eth1' ? wallets[who].evm : c === 'sol' ? wallets[who].sol : c === 'btc' ? wallets[who].btc : wallets[who].tron });
   return [
-    { id: 'd1', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '50000000', at: now - H, status: 'waiting', expiresAt: now + 23 * H },
     coin('d13', 'in', 'hamza', 'usdt', '250000000', 250, 2 * H),
     coin('d14', 'out', 'usman', 'bnb', '40000000000000000', 18.7, 5 * H),
     coin('d15', 'in', 'sana', 'sol', '1200000000', 73.6, 9 * H),
@@ -52,7 +51,6 @@ export const demoTxs = (now: number): Tx[] => {
     coin('d16', 'out', 'hira', 'btc', '65000', 32.2, 28 * H),
     pay('d2', 'in', 'bilal', 120, 31 * H),
     { id: 'd8', kind: 'swap', name: 'USDC to ETH', pay: '100.00 USDC', get: '0.0413 ETH', amount: '100000000', at: now - 2 * D, status: 'complete' },
-    { id: 'd3', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '25000000', at: now - 3 * D, status: 'claimed' },
     coin('d17', 'out', 'bilal', 'trx', '340000000', 96, 4 * D),
     pay('d4', 'out', 'hira', 42.5, 5 * D),
     { id: 'd5', kind: 'link', personId: 'dada', name: 'Dada Abu', amount: '15000000', at: now - 6 * D, status: 'returned' },
@@ -61,7 +59,6 @@ export const demoTxs = (now: number): Tx[] => {
     pay('d6', 'out', 'usman', 80, 9 * D),
     coin('d21', 'in', 'hamza', 'btc', '120000', 59.4, 11 * D),
     pay('d7', 'in', 'sana', 35.5, 12 * D),
-    pay('d10', 'out', 'ammi', 200, 16 * D),
     pay('d11', 'in', 'bilal', 640, 21 * D),
     pay('d12', 'out', 'hira', 27.3, 25 * D),
   ];

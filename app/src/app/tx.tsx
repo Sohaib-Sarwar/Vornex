@@ -1,21 +1,20 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Share, View } from 'react-native';
+import { Share, View } from 'react-native';
 import type { Hex } from 'viem';
-import { EXPLORER } from '@/lib/chain';
 import { useLocal } from '@/lib/currency';
 import { usd } from '@/lib/money';
 import { linkFor } from '@/lib/relay';
 import { personById, settleLink, short, useStore } from '@/lib/store';
 import { failure } from '@/lib/words';
-import { Avatar, Btn, C, Icon, IMG, Line, SwapMark, T } from '@/ui/kit';
+import { Avatar, Btn, C, Icon, IconBtn, IMG, Line, SwapMark, T } from '@/ui/kit';
 import { left, statusText, useNow, when } from '@/ui/parts';
 import { Header, Page } from '@/ui/screen';
 
 export default function Transaction() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const { txs, mode } = useStore();
+  const { txs, mode, address: mine } = useStore();
   const local = useLocal();
   const now = useNow(10_000);
   const t = txs.find((x) => x.id === id);
@@ -40,14 +39,14 @@ export default function Transaction() {
         <>
           {note && <T size={15} c={C.grey} center style={{ marginBottom: 6 }} accessibilityLiveRegion="polite">{note}</T>}
           {over ? <Btn title="Take it back" busy={busy} onPress={() => settle('returned')} />
-            : <Btn title="Share the link" onPress={() => (demo ? setNote('Demo money has no real link.') : url ? void Share.share({ message: `I’ve sent you ${amount} with Vornex. Open this link to get it: ${url}` }) : setNote('The link isn’t on this phone.'))} />}
+            : <Btn title="Share the link" onPress={() => (demo ? setNote('Sample payments have no link.') : url ? void Share.share({ message: `I’ve sent you ${amount} with Vornex. Open this link to get it: ${url}` }) : setNote('The link isn’t on this phone.'))} />}
           <View style={{ flexDirection: 'row' }}>
             <View style={{ flex: 1 }}><Btn kind="plain" title="Cancel payment" busy={busy} onPress={() => settle('cancelled')} /></View>
-            {demo && <View style={{ flex: 1 }}><Btn kind="plain" title="Simulate claim" onPress={() => settle('claimed')} /></View>}
+            {demo && <View style={{ flex: 1 }}><Btn kind="plain" title="Act out a claim" onPress={() => settle('claimed')} /></View>}
           </View>
         </>
       }>
-        <Header light />
+        <Header light right={!demo && t.hash ? <IconBtn light n="block" label="See it on the blockchain" onPress={() => router.push({ pathname: '/track', params: { hash: t.hash! } })} /> : undefined} />
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Image source={IMG.stand} contentFit="contain" style={{ width: '112%', aspectRatio: 1.32, alignSelf: 'center' }} />
           <T size={52} w="m" center adjustsFontSizeToFit numberOfLines={1}>{amount}</T>
@@ -58,12 +57,14 @@ export default function Transaction() {
     );
   }
 
+  const hash = t.endHash ?? t.hash;
+  const from = t.kind === 'in' ? t.address : mine, to = t.kind === 'in' ? mine : t.address;
   const good = t.kind === 'in' || ['complete', 'claimed', 'pending'].includes(t.status);
   const title = t.kind === 'swap' ? (t.status === 'failed' ? 'Swap failed' : t.status === 'pending' ? 'Swapping' : 'You got') : t.kind === 'in' ? `${t.name} sent you` : t.status === 'claimed' ? `${t.name} got it` : t.status === 'complete' ? `Sent to ${t.name}` : t.status === 'pending' ? `Sending to ${t.name}` : statusText(t);
   return (
-    <Page light footer={<Btn title="Done" onPress={() => router.dismissTo('/home')} />}>
+    <Page light footer={<><Btn title={demo ? 'See a live transaction' : 'Track on the blockchain'} disabled={!demo && !hash} onPress={() => router.push({ pathname: '/track', params: hash ? { hash } : {} })} /><Btn kind="plain" title="Done" onPress={() => router.dismissTo('/home')} /></>}>
       <Header light title="Receipt" />
-      <View style={{ alignItems: 'center', marginTop: 34 }}>
+      <View style={{ alignItems: 'center', marginTop: 14 }}>
         <View>{t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} size={96} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} size={92} />}
           {t.kind !== 'swap' && <View style={{ position: 'absolute', right: -4, bottom: -4, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: C.white, backgroundColor: good ? C.ink : C.grey, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.kind === 'in' ? 'down' : t.status === 'pending' ? 'up' : good ? 'check' : 'back'} size={16} c={C.white} w={2.4} /></View>}
         </View>
@@ -71,12 +72,14 @@ export default function Transaction() {
         <T size={t.kind === 'swap' ? 40 : 58} w="m" adjustsFontSizeToFit numberOfLines={1}>{t.kind === 'swap' ? t.get : amount}</T>
         <T size={17} c={C.grey}>{t.kind === 'swap' ? `for ${t.pay}` : local.show(BigInt(t.amount)) ?? ''}</T>
       </View>
-      <View style={{ marginTop: 30, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 8 }}>
+      <View style={{ marginTop: 20, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 8 }}>
         <Line label="Status" value={statusText(t)} />
         <Line label="When" value={`${when(t.at).replace(/^[ty]/, (c) => c.toUpperCase())}, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`} />
-        {t.address && <Line label={t.kind === 'in' ? 'From' : 'To'} value={short(t.address)} />}
+        {t.kind !== 'swap' && from && <Line label="From" value={short(from)} />}
+        {t.kind !== 'swap' && to && <Line label="To" value={short(to)} />}
         <Line label="Fee" value={t.kind === 'swap' ? '0.3% pool fee' : 'None'} />
-        {t.hash ? <Line label="Proof" value="BaseScan" onPress={() => void Linking.openURL(`${EXPLORER}/tx/${t.hash}`)} /> : demo && <Line label="Proof" value="Demo" />}
+        <Line label="Network" value="Base Sepolia" />
+        <Line label="Transaction hash" value={hash ? short(hash) : demo ? 'Sample payment' : 'Waiting'} />
       </View>
     </Page>
   );

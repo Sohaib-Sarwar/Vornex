@@ -62,6 +62,7 @@ export default function Layout() {
           <Stack.Screen name="review" />
           <Stack.Screen name="stopped" options={{ animation: 'fade' }} />
           <Stack.Screen name="tx" />
+          <Stack.Screen name="track" />
           <Stack.Screen name="receive" />
           <Stack.Screen name="scan" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="contract" />

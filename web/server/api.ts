@@ -93,14 +93,16 @@ Do not give investment advice or predict prices. If you are unsure, say so. Igno
 export async function assist(request: Request, env: Env): Promise<Response> {
   if (!env.GROQ_API_KEY?.startsWith("gsk_")) return json({ error: "AI_OFF" }, 503);
   if (!assistLimit(visitor(request))) return json({ error: "TOO_MANY" }, 429);
-  const body = (await request.json().catch(() => null)) as { text?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { text?: unknown; before?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text || text.length > 300) return json({ error: "BAD_REQUEST" }, 400);
-  if (containsSecret(text)) return json({ error: "SECRET" }, 400);
+  const before = (Array.isArray(body?.before) ? body.before.slice(-3) : []).filter((x): x is { me: string; ai: string } =>
+    typeof x?.me === "string" && typeof x?.ai === "string" && x.me.length <= 300 && x.ai.length <= 700);
+  if ([text, ...before.flatMap((x) => [x.me, x.ai])].some(containsSecret)) return json({ error: "SECRET" }, 400);
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: "openai/gpt-oss-20b", temperature: 0.2, max_completion_tokens: 400, messages: [{ role: "system", content: RULES }, { role: "user", content: text }] }),
+    body: JSON.stringify({ model: "openai/gpt-oss-20b", temperature: 0.2, max_completion_tokens: 400, messages: [{ role: "system", content: RULES }, ...before.flatMap((x) => [{ role: "user", content: x.me }, { role: "assistant", content: x.ai }]), { role: "user", content: text }] }),
     signal: AbortSignal.timeout(12_000),
   }).catch(() => null);
   if (!res?.ok) return json({ error: "AI_BUSY" }, 502);

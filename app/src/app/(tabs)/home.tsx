@@ -38,11 +38,11 @@ export default function Home() {
             <Press accessibilityLabel="Your address" onPress={() => router.push('/receive')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Avatar name="Me" photo="me" size={44} />
               <View style={{ flex: 1 }}>
-                <T size={17} w="m" c={C.white} numberOfLines={1}>{s.mode === 'demo' ? 'Demo wallet' : 'My wallet'}</T>
+                <T size={17} w="m" c={C.white} numberOfLines={1}>{s.mode === 'demo' ? 'Sohaib’s account' : 'My wallet'}</T>
                 <T size={14} c={C.soft} numberOfLines={1}>{short(s.address)}</T>
               </View>
             </Press>
-            <IconBtn n="chat" label="Helper" onPress={() => router.push('/helper')} />
+            <IconBtn n="chat" label="Ask Vornex" onPress={() => router.push('/helper')} />
           </View>
           <T size={15} c={C.soft} style={{ marginTop: 18 }}>Balance</T>
           <T size={64} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`$${whole}.${cents}`}>${whole}<T size={64} w="m" c={C.steel}>.{cents}</T></T>

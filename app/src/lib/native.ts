@@ -1,5 +1,6 @@
 import { accountFromPhrase, accountFromSeed, deriveKeyJs, normalizePhrase, SCRYPT_LOW_MEMORY, SCRYPT_PHONE, type BindKey, type DeriveKey } from '@vornex/core';
-import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
+import { gcm } from '@noble/ciphers/aes.js';
+import { bytesToHex, hexToBytes, randomBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { requireOptionalNativeModule } from 'expo';
 import type { LocalAccount } from 'viem';
 
@@ -26,3 +27,14 @@ export const forgetKey = async () => { await native?.forget(); };
 export const guard = async (): Promise<Guard | 'none'> => (native ? native.guard() : 'none');
 /** A clock that the date setting cannot change. Expo Go has only the ordinary one. */
 export const uptime = async (): Promise<Uptime> => (native ? native.uptime() : { boot: 0, ms: Date.now() });
+
+/** Encrypts under a key that only the phone's secure hardware can work out again from the salt. */
+export async function closeWithChip(text: string): Promise<string> {
+  const salt = randomBytes(32), nonce = randomBytes(12), key = await bindKey(false)!(salt);
+  try { return [salt, nonce, gcm(key, nonce, salt).encrypt(utf8ToBytes(text))].map(bytesToHex).join('.'); } finally { key.fill(0); }
+}
+export async function openWithChip(saved: string): Promise<string> {
+  const [salt, nonce, body] = saved.split('.').map(hexToBytes);
+  const key = await bindKey(false)!(salt!);
+  try { return new TextDecoder().decode(gcm(key, nonce!, salt).decrypt(body!)); } finally { key.fill(0); }
+}

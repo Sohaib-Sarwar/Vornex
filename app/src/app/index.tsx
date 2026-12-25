@@ -23,7 +23,7 @@ export default function Welcome() {
         <Btn title="Create a wallet" kind="white" onPress={() => router.push('/create')} />
         <View style={{ flexDirection: 'row', marginTop: 6 }}>
           <View style={{ flex: 1 }}><Btn title="I have a phrase" kind="plainLight" onPress={() => router.push('/import')} /></View>
-          <View style={{ flex: 1 }}><Btn title="Try the demo" kind="plainLight" onPress={startDemo} /></View>
+          <View style={{ flex: 1 }}><Btn title="Sohaib’s account" kind="plainLight" onPress={startDemo} /></View>
         </View>
       </View>
     </View>

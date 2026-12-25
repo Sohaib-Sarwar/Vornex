@@ -33,9 +33,9 @@ export default function Security() {
   useEffect(() => { void quickReady().then(setFinger, () => {}); void guard().then(setChip, () => {}); }, []);
   const demo = s.mode === 'demo';
   const checks: [string, string, boolean][] = [
-    ['Phrase backed up', demo ? 'Demo' : 'Done', s.backedUp],
-    ['PIN lock', demo ? 'Demo' : 'On', !demo],
-    ['Key in secure hardware', demo ? 'Demo' : { strongbox: 'Separate chip', tee: 'On', software: 'Not on this phone', none: '…' }[chip], !demo && (chip === 'strongbox' || chip === 'tee')],
+    ['Phrase backed up', demo ? 'Sample' : 'Done', s.backedUp],
+    ['PIN lock', demo ? 'Sample' : 'On', !demo],
+    ['Key in secure hardware', demo ? 'Sample' : { strongbox: 'Separate chip', tee: 'On', software: 'Not on this phone', none: '…' }[chip], !demo && (chip === 'strongbox' || chip === 'tee')],
     ['Fake addresses blocked', 'On', true],
     ['Screenshots blocked', 'On', true],
   ];
@@ -73,7 +73,7 @@ export default function Security() {
           <View style={{ marginTop: 14, gap: 2 }}>
             {!demo && <Btn title="Lock now" kind="mist" onPress={lock} />}
             {sure && !demo && <T size={15} c={C.red} center style={{ marginTop: 12 }}>Without your 12 words, the money is gone.</T>}
-            <Btn title={demo ? 'Leave the demo' : sure ? 'Yes, remove it' : 'Remove this wallet'} kind="plain" onPress={() => (demo || sure ? void erase() : setSure(true))} />
+            <Btn title={demo ? 'Leave this account' : sure ? 'Yes, remove it' : 'Remove this wallet'} kind="plain" onPress={() => (demo || sure ? void erase() : setSure(true))} />
             {sure && <Btn title="Keep it" onPress={() => setSure(false)} />}
           </View>
         </View>

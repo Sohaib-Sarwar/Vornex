@@ -29,6 +29,8 @@ export interface Tx {
   status: 'pending' | 'complete' | 'failed' | 'waiting' | 'claimed' | 'cancelled' | 'returned';
   expiresAt?: number;
   hash?: Hex;
+  /** Links only: the transaction that cancelled or returned the money. */
+  endHash?: Hex;
 }
 export interface State {
   ready: boolean;
@@ -200,7 +202,7 @@ export async function refresh() {
     });
     // A link is one entry of ours, so its own token movements are not listed a second time.
     const links = state.txs.filter((t) => t.kind === 'link' || t.kind === 'swap');
-    const linkHashes = new Set(links.map((t) => t.hash));
+    const linkHashes = new Set(links.flatMap((t) => [t.hash, t.endHash]));
     const local = state.txs.filter((t) => t.kind === 'link' || t.kind === 'swap' || (t.status !== 'complete' && !(t.hash && known.has(t.hash))));
     set({ usdc: money.usdc.toString(), eth: money.eth.toString(), loadError: false, txs: [...local, ...fromChain.filter((t) => !linkHashes.has(t.hash))].sort((a, b) => b.at - a.at) });
     if (links.some((t) => t.status === 'waiting')) await updateLinks().catch(() => {});
@@ -281,7 +283,7 @@ export async function settleLink(id: string, how: 'claimed' | 'cancelled' | 'ret
   if (!account) throw new Error('LOCKED');
   const hash = how === 'cancelled' ? await relayCancel(account, id as Hex) : await relayRefund(id as Hex);
   if (!(await waitFor(hash))) throw new Error('FAILED');
-  patchTx(id, { status: how, hash });
+  patchTx(id, { status: how, endHash: hash });
   void refresh();
 }
 

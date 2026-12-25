@@ -28,12 +28,23 @@ export const demoPeople = (): Person[] => [
 ];
 
 const H = 3_600_000;
-export const demoTxs = (now: number): Tx[] => [
-  { id: 'd1', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '50000000', at: now - H, status: 'waiting', expiresAt: now + 23 * H },
-  { id: 'd2', kind: 'in', personId: 'bilal', name: 'Bilal', amount: '120000000', at: now - 4 * H, status: 'complete' },
-  { id: 'd3', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '25000000', at: now - 27 * H, status: 'claimed' },
-  { id: 'd4', kind: 'out', personId: 'hira', name: 'Hira', amount: '40000000', at: now - 4 * 24 * H, status: 'complete' },
-  { id: 'd5', kind: 'link', personId: 'dada', name: 'Dada Abu', amount: '15000000', at: now - 6 * 24 * H, status: 'returned' },
-  { id: 'd6', kind: 'out', personId: 'usman', name: 'Usman', amount: '80000000', at: now - 9 * 24 * H, status: 'complete' },
-  { id: 'd7', kind: 'in', personId: 'sana', name: 'Sana', amount: '35500000', at: now - 12 * 24 * H, status: 'complete' },
-];
+const D = 24 * H;
+/** Sample history. It carries no transaction hashes, because none of it is on the blockchain. */
+export const demoTxs = (now: number): Tx[] => {
+  const pay = (id: string, kind: 'in' | 'out', who: string, dollars: number, ago: number): Tx =>
+    ({ id, kind, personId: who, name: who[0]!.toUpperCase() + who.slice(1), address: demoAddress(who), amount: String(Math.round(dollars * 1e6)), at: now - ago, status: 'complete' });
+  return [
+    { id: 'd1', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '50000000', at: now - H, status: 'waiting', expiresAt: now + 23 * H },
+    pay('d2', 'in', 'bilal', 120, 4 * H),
+    { id: 'd3', kind: 'link', personId: 'ammi', name: 'Ammi', amount: '25000000', at: now - 27 * H, status: 'claimed' },
+    { id: 'd8', kind: 'swap', name: 'USDC to ETH', pay: '100.00 USDC', get: '0.0413 ETH', amount: '100000000', at: now - 2 * D, status: 'complete' },
+    pay('d4', 'out', 'hira', 42.5, 4 * D),
+    { id: 'd5', kind: 'link', personId: 'dada', name: 'Dada Abu', amount: '15000000', at: now - 6 * D, status: 'returned' },
+    pay('d9', 'in', 'hamza', 18.75, 7 * D),
+    pay('d6', 'out', 'usman', 80, 9 * D),
+    pay('d7', 'in', 'sana', 35.5, 12 * D),
+    pay('d10', 'out', 'ammi', 200, 16 * D),
+    pay('d11', 'in', 'bilal', 640, 21 * D),
+    pay('d12', 'out', 'hira', 27.3, 25 * D),
+  ];
+};

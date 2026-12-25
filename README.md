@@ -1,43 +1,46 @@
 <div align="center">
 
+<img src="docs/brand/icon.png" width="88" alt="Vornex logo" />
+
 <h1>Vornex</h1>
 
-<h3>Send money home to someone who has no wallet yet</h3>
+<h3>Send money home with a single link</h3>
 
-<p>A self-custody Android wallet for remittance. You lock digital dollars in a smart contract and share a link.<br/>Your family claims them, or the money comes back to you.</p>
+<p>A self-custody Android wallet for remittance. It holds eight digital assets on six networks, pays by link, address or QR code,<br/>and keeps every key inside the phone.</p>
 
 <p>
   <a href="#in-one-minute"><strong>Overview</strong></a> ·
-  <a href="#how-it-works"><strong>How it works</strong></a> ·
-  <a href="#security-decisions"><strong>Security</strong></a> ·
+  <a href="#demo-clips"><strong>Demo</strong></a> ·
+  <a href="#architecture"><strong>Architecture</strong></a> ·
+  <a href="#where-the-key-lives"><strong>Security</strong></a> ·
   <a href="#where-ai-helps-and-where-it-stops"><strong>AI</strong></a> ·
   <a href="#tech-stack"><strong>Tech stack</strong></a> ·
-  <a href="#run-the-tests"><strong>Run the tests</strong></a> ·
-  <a href="TODO.md"><strong>To-do</strong></a>
+  <a href="#run-it-locally"><strong>Run locally</strong></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Solidity-0.8.30-363636?logo=solidity" alt="Solidity 0.8.30" />
-  <img src="https://img.shields.io/badge/Network-Base%20Sepolia-2430D6" alt="Base Sepolia" />
+  <img src="https://img.shields.io/badge/Mobile-Expo%20SDK%2058-000?logo=expo" alt="Expo SDK 58" />
+  <img src="https://img.shields.io/badge/React%20Native-0.88-20232a?logo=react" alt="React Native 0.88" />
+  <img src="https://img.shields.io/badge/Solidity-OpenZeppelin-363636?logo=solidity" alt="Solidity" />
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f" alt="26 tests passing" />
+  <img src="https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel" alt="Vercel" />
+  <img src="https://img.shields.io/badge/tests-65%20passing-2ea44f" alt="65 tests passing" />
 </p>
 
-<img src="docs/design/directions.png" alt="Three design directions for the home and scam warning screens" width="900" />
+<a href="https://vornexapp.vercel.app/#demo"><img src="docs/art/cover.png" alt="Vornex demonstration video: click to play" width="900" /></a>
 
-<sub>Design directions under review. These are mockups with sample data, not app screenshots.</sub>
+<sub>▶ Click for the narrated demonstration. It uses a sample account on public test networks.</sub>
+
+<p><a href="https://vornexapp.vercel.app"><strong>Website</strong></a> · <a href="https://vornexapp.vercel.app/#demo"><strong>Demonstration</strong></a> · <a href="https://vornexapp.vercel.app/download"><strong>Android app</strong></a> · <a href="web/static/docs/vornex-brochure.pdf"><strong>Brochure</strong></a></p>
 
 </div>
 
-> **Status: in development.** The contract, wallet core, app and server are written and tested; the release build is being checked.
-> Vornex uses **test money only**, has not been audited, and must not be used with real funds.
-
 <table>
   <tr>
-    <td align="center"><b>Your keys</b><br/><sub>made and kept on the phone; no server can move your money</sub></td>
-    <td align="center"><b>No fee token</b><br/><sub>users sign, a relayer pays, and it cannot change the amount or receiver</sub></td>
-    <td align="center"><b>Money comes back</b><br/><sub>cancel before pickup, or get a refund after expiry</sub></td>
-    <td align="center"><b>Scam warnings</b><br/><sub>lookalike addresses are blocked by fixed rules, not by AI</sub></td>
+    <td align="center"><b>Keys stay on the phone</b><br/><sub>locked by a PIN and by the phone's security chip</sub></td>
+    <td align="center"><b>Pay by link</b><br/><sub>the recipient needs no wallet beforehand, and unclaimed money comes back</sub></td>
+    <td align="center"><b>Fake addresses stopped</b><br/><sub>fixed rules compare the full address before you pay</sub></td>
+    <td align="center"><b>Six real networks</b><br/><sub>Base, Ethereum, BNB Chain, Tron, Solana and Bitcoin</sub></td>
   </tr>
 </table>
 
@@ -46,85 +49,144 @@
 ## In one minute
 
 **The problem.** Pakistan received a record $41.6 billion in remittances in FY26
-([Dawn](https://www.dawn.com/news/2014313/remittances-hit-record-416bn-in-fy26)). Crypto wallets can move money
-cheaply, but a normal transfer needs the receiver to have a wallet address first, and one wrong address loses the
-money for good. Researchers counted 270 million "address poisoning" attempts on 17 million victims in two years
-([USENIX Security 2025](https://www.usenix.org/conference/usenixsecurity25/presentation/tsuchiya)), and in a study of
-53 Ethereum wallets only three showed an explicit warning ([Guan and Li, 2025](https://arxiv.org/abs/2508.12107)).
+([Dawn](https://www.dawn.com/news/2014313/remittances-hit-record-416bn-in-fy26)), and sending $200 costs 6.36% on
+average worldwide ([World Bank, Issue 54](https://remittanceprices.worldbank.org/)). Crypto wallets can move money
+for less, but the recipient needs an address first, and one wrong address loses the money for good. Researchers
+counted 270 million "address poisoning" attempts in two years
+([USENIX Security 2025](https://www.usenix.org/conference/usenixsecurity25/presentation/tsuchiya)).
 
-**What Vornex does.** It lets you pay by link, takes the money back if nobody claims it, and stops you before you send
-to an address that only looks right.
+**What Vornex does.**
 
-## How it works
-
-```mermaid
-sequenceDiagram
-    participant S as Sender's phone
-    participant R as Relayer
-    participant E as VornexEscrow
-    participant F as Family's phone
-    S->>S: Sign one USDC authorization
-    S->>R: Signed message
-    R->>E: create (relayer pays the fee)
-    S-->>F: Claim link, sent privately
-    F->>R: Claim signed for this receiver
-    R->>E: claim
-    E->>F: USDC
-    Note over S,E: Not claimed? Cancel any time, or refund after expiry
-```
-
-## Security decisions
-
-| Attack | What stops it | Tested |
-|---|---|---|
-| Someone copies a claim transaction to steal it | The one-time key signs the receiver's address | Yes |
-| A dishonest relayer changes the amount, claim key or expiry | The sender's signature covers all of them | Yes |
-| A lookalike address is pasted | Same visible ends and a different middle: blocked | Yes |
-| Reentrancy, double claim, double refund | State changes before payment, plus a reentrancy guard | Yes |
-| The stored wallet is edited | AES-256-GCM detects any change | Yes |
-| An admin key is stolen | The contract has no admin, pause or upgrade | By design |
-
-**What it cannot stop.** Anyone who gets the claim link can take the money, so it must be sent privately. A lost
-recovery phrase cannot be recovered. Every transfer is public. Circle can freeze USDC addresses.
-
-## Where AI helps, and where it stops
-
-| Planned feature | Guardrail |
+| You want to | Vornex |
 |---|---|
-| Explain a warning in English or Urdu | The model gets rule codes only: no address, name or amount |
-| "Send 20 to Ammi" becomes a draft | The name and number must be in what you typed, the name must be a saved contact, and you still review and enter your PIN |
+| Pay someone who has no wallet | Locks the money in a smart contract and gives you a link to share |
+| Take back money nobody claimed | Cancels any time before the claim, or refunds after it expires |
+| Pay a saved address | Compares every character, and stops a lookalike |
+| Receive a coin | Asks for the coin first, then shows the address and QR code for the correct network |
+| See how you are doing | Shows gains and losses over one or seven days, at live prices |
+| Swap | Shows the rate, and the least you will get, before you confirm |
 
-The AI never decides whether a transfer is safe. Fixed rules do, and they work with the AI switched off.
-
-## Tech stack
-
-| Part | Choice | Status |
-|---|---|---|
-| Contract | Solidity, OpenZeppelin, Hardhat 3 | Done, tested |
-| Wallet core | TypeScript, viem, noble and scure cryptography | Done, tested |
-| App | Expo SDK 58, React Native | Next |
-| Server | Supabase Edge Functions | Planned |
-| Landing and claim pages | Vercel | Planned |
-
-The reasons, requirements, threat model and sources are in [the specification](docs/SRS-and-Plan.pdf).
-
-## Run the tests
-
-Needs Node.js 22.18 or newer. Install `core` first, because a contract test uses its signing code. No keys are needed.
-
-```
-cd core
-npm ci
-npm test
-npm run typecheck
-
-cd ../contracts
-npm ci
-npm test
-```
-
-One contract test copies Base Sepolia locally, so it needs an internet connection.
+> Vornex runs on **public test networks**. Its money has no real value, and the code has not had a professional audit.
 
 ---
 
-CS-484 Information Security semester project, NUST SEECS, Fall 2026.
+## Demo clips
+
+| Send by link | Fake address stopped |
+|---|---|
+| ![Choosing a person, typing an amount and sending by link](docs/demo/send.gif) | ![The scam block compares two addresses](docs/demo/scam.gif) |
+| **Assets, gains and losses** | **Receive on the correct network** |
+| ![The assets page over one and seven days](docs/demo/assets.gif) | ![Choosing USDT and getting its QR code](docs/demo/receive.gif) |
+| **Swap at the live price** | **Activity** |
+| ![Swapping USDC for ETH](docs/demo/swap.gif) | ![Payments by day, filtered](docs/demo/activity.gif) |
+| **What happens to the money** | **Two locks on the key** |
+| ![The payment moves from phone to server to contract to wallet](docs/demo/how.gif) | ![PIN lock and security chip lock](docs/demo/key.gif) |
+
+---
+
+## Architecture
+
+<img src="docs/art/architecture.png" alt="Vornex architecture: the app with its encrypted vault, the server on Vercel, the blockchains and the recipient's phone" width="100%" />
+
+**A payment by link, step by step**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Sender's phone
+    participant R as Relayer (Vercel)
+    participant E as VornexEscrow (Base Sepolia)
+    participant F as Recipient's phone
+    S->>S: Unlock, review, sign one USDC authorization
+    S->>R: Signed payment
+    R->>R: Check the signature and simulate it
+    R->>E: create (the relayer pays the fee)
+    S-->>F: Link with a one-time key, shared privately
+    F->>F: Sign a claim for this wallet's own address
+    F->>R: Signed claim
+    R->>E: claim
+    E->>F: USDC
+    Note over S,E: Not claimed? Cancel any time, or refund after it expires
+```
+
+The relayer can refuse to help, but it cannot change the amount, the recipient or the expiry: the signatures cover all of them.
+
+---
+
+## Where the key lives
+
+The key is made from 12 recovery words on the phone and never leaves it. What is stored is an encrypted vault.
+
+| Layer | What it does | Why this one |
+|---|---|---|
+| **PIN, through scrypt** | Turns the PIN into a key, slowly and with a lot of memory | Memory-hard, so guessing machines gain little ([Alwen et al., EUROCRYPT 2017](https://eprint.iacr.org/2016/989)). Settings meet the OWASP minimum |
+| **Chip key, HMAC-SHA256** | Mixes in a second key that cannot be exported | A copied vault is useless on another device. Android Keystore uses StrongBox where it exists, which is Knox Vault on a Galaxy S24 Ultra |
+| **AES-256-GCM** | Encrypts the vault with both keys together | Also detects any change to the stored file |
+| **Fingerprint** | Optional quick unlock through a Keystore key that needs a biometric | The PIN still works, and is needed again after a change of fingerprints |
+
+Easy PINs are refused, following [Markert et al., IEEE S&P 2020](https://doi.org/10.1109/SP40000.2020.00100), and waits grow after five wrong tries.
+
+| Attack | What stops it | Tested |
+|---|---|---|
+| Someone copies a claim transaction to steal it | The one-time key signs the recipient's address | Yes |
+| A dishonest relayer changes the payment | The sender's signature covers amount, claim key and expiry | Yes |
+| A lookalike address is pasted | Same ends, different middle: blocked | Yes |
+| Reentrancy, double claim, double refund | State changes before payment, plus a reentrancy guard | Yes |
+| The stored vault is edited | AES-256-GCM refuses to open it | Yes |
+| An admin key is stolen | The contract has no admin, pause or upgrade | By design |
+
+**What it cannot stop.** Anyone who gets a claim link can take that payment, so share it privately. Lost recovery words
+cannot be recovered. Every transfer is public. Circle can freeze USDC. Malware with full control of an unlocked phone can act as its owner.
+
+---
+
+## Where AI helps, and where it stops
+
+| Feature | Guardrail |
+|---|---|
+| "Send 5,000 rupees to Hira" becomes a draft | The name must be a saved person, and you still review and approve it |
+| Questions about balance, history and gains | Answered on the phone from your own records, not by the model |
+| General questions, in English or Roman Urdu | Go to a language model on Groq. It cannot send money, and text that looks like a key or recovery phrase is refused first |
+
+The AI never decides whether an address is safe. Fixed rules do, and they work offline.
+
+---
+
+## Tech stack
+
+| Part | Choice |
+|---|---|
+| App | Expo SDK 58, React Native, Expo Router, Reanimated, a small Kotlin and Java module for the security chip and fast key work |
+| Wallet core | TypeScript, viem, noble and scure cryptography |
+| Contract | Solidity, OpenZeppelin, Hardhat 3 |
+| Server and website | One function and static pages on Vercel |
+| Prices | CoinGecko and Coinbase, no key needed |
+| Updates | EAS Update, over the air |
+
+```
+app/        Android app, and its native module
+core/       keys, addresses, vault, claim links, risk rules
+contracts/  VornexEscrow and its tests
+web/        landing page, claim page, relayer and assistant
+film/       the demonstration video, made from phone recordings
+docs/       brochure and artwork sources
+```
+
+---
+
+## Run it locally
+
+Needs Node.js 22.18 or newer. Install `core` first, because the others use it. The tests need no keys.
+
+```
+cd core       && npm ci && npm test      # 31 tests
+cd ../app     && npm ci && npm test      # 24 tests
+cd ../contracts && npm ci && npm test    # 10 tests; one copies Base Sepolia, so it needs internet
+```
+
+To open the app on a phone, run `npx expo start` in `app`. To run the site, run `npm ci`, `node build.mjs` and `node dev.mjs` in `web`.
+Server keys go in environment variables; [.env.example](.env.example) lists them.
+
+---
+
+<div align="center"><sub>Muhammad Sohaib Sarwar and team, BESE-14A. CS-484 Information Security, NUST SEECS, Fall 2026.</sub></div>

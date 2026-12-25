@@ -1,6 +1,6 @@
 // One timeline for picture and sound, from the recorded scenes and the spoken lines. usage: node film/plan.mjs
 import fs from 'node:fs'; import { LINES } from './script.mjs';
-const W = new URL('./work/', import.meta.url), json = (f) => JSON.parse(fs.readFileSync(new URL(f, W), 'utf8')), secs = json('voice/times.json');
+const W = new URL('./work/', import.meta.url), json = (f) => JSON.parse(fs.readFileSync(new URL(f, W), 'utf8')), secs = json('voice/times.json').times;
 const scenes = [], audio = [], clips = [], cams = [], taps = {}; let t = 0;
 const cam = (at, x, s = 1, ry = 0, y = 0, d = 1) => cams.push({ at: +at.toFixed(3), x, s, ry, y, d });
 const say = (name, at) => { audio.push({ name, at, end: at + secs[name], text: LINES[name] }); return at + secs[name]; };

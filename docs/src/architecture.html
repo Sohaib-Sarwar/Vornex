@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;font-weight:400;src:url(/fonts/400.woff2)}@font-face{font-family:Geist;font-weight:500;src:url(/fonts/500.woff2)}@font-face{font-family:Geist;font-weight:600;src:url(/fonts/600.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1800px;height:1240px;background:#06080d;color:#fff;font:400 21px/1.35 Geist;-webkit-font-smoothing:antialiased}
+#a{position:relative;width:1800px;height:1240px;overflow:hidden;background:radial-gradient(60% 60% at 30% 56%,#2f5299 0,#16264b 44%,transparent 78%),#06080d}
+#a:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.5px) 0 0/22px 22px;mask:radial-gradient(60% 60% at 40% 50%,#000,transparent)}
+.p{position:absolute;border-radius:36px;border:1.5px solid rgba(255,255,255,.24);background:rgba(10,16,32,.66);padding:26px 28px}
+.p>h2{font-size:29px;font-weight:500;letter-spacing:-.02em}.p>p{color:#b9c6dd;font-size:19px;margin-top:2px}
+.b{position:absolute;border-radius:22px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.16);padding:16px 20px}.b b{display:block;font-weight:500;font-size:23px;letter-spacing:-.01em}.b span{display:block;color:#c4cfe2;font-size:18.500px;margin-top:3px}
+.w{background:#fff;color:#07090e;border-color:#fff}.w span{color:#4c5568}.d{background:rgba(120,160,240,.26);border-color:rgba(160,192,255,.5)}
+h1{position:absolute;left:60px;top:44px;font-size:52px;font-weight:500;letter-spacing:-.04em}.logo{position:absolute;right:60px;top:50px;display:flex;gap:14px;align-items:center;font-size:30px;font-weight:500}
+svg.l{position:absolute;inset:0}.t{position:absolute;font-size:18.500px;line-height:1.25;color:#dbe6fb;text-align:center;background:#0c1428;border-radius:12px;padding:5px 11px;white-space:nowrap}
+.c{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.c i{font-style:normal;display:flex;align-items:center;gap:9px;font-size:19px;color:#e6edfa}.c img{width:28px;height:28px}
+</style></head><body><div id="a">
+<h1>How Vornex is built</h1><div class="logo"><svg width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>Vornex</div>
+<div class="p" style="left:60px;top:150px;width:720px;height:850px"><h2>Android app</h2><p>Expo and React Native. Every key stays inside this box.</p></div>
+<div class="b w" style="left:92px;top:258px;width:656px;height:98px"><b>Screens</b><span>Home, assets, send, receive, scan, swap, activity, Ask Vornex</span></div>
+<div class="b" style="left:92px;top:384px;width:318px;height:128px"><b>Risk rules</b><span>Compare full addresses and stop lookalikes, offline</span></div>
+<div class="b" style="left:430px;top:384px;width:318px;height:128px"><b>Chat helper</b><span>Drafts a payment. A person must review and approve it</span></div>
+<div class="b" style="left:92px;top:540px;width:656px;height:98px"><b>Wallet core</b><span>BIP-39 words, addresses for six networks, signing, claim links</span></div>
+<div class="b d" style="left:92px;top:694px;width:656px;height:274px"><b>Encrypted vault, AES-256-GCM</b><span>Opens only when both locks agree</span></div>
+<div class="b" style="left:120px;top:790px;width:290px;height:150px;background:rgba(6,10,22,.6)"><b>Lock 1: PIN</b><span>scrypt makes each guess cost time and memory</span></div>
+<div class="b" style="left:430px;top:790px;width:290px;height:150px;background:rgba(6,10,22,.6)"><b>Lock 2: chip key</b><span>Android Keystore. Knox Vault on a Galaxy S24 Ultra</span></div>
+<div class="p" style="left:1010px;top:150px;width:730px;height:318px"><h2>Server on Vercel</h2><p>Holds no user keys. Cannot change a payment.</p></div>
+<div class="b" style="left:1042px;top:248px;width:666px;height:88px"><b>Assistant</b><span>Answers questions through Groq. It never receives a key</span></div>
+<div class="b w" style="left:1042px;top:354px;width:666px;height:88px"><b>Relayer</b><span>Checks the signature, then pays the network fee</span></div>
+<div class="p" style="left:1010px;top:540px;width:730px;height:460px"><h2>Blockchains</h2><p>Public test networks</p></div>
+<div class="b w" style="left:1042px;top:642px;width:408px;height:136px"><b>VornexEscrow on Base Sepolia</b><span>Holds USDC until it is claimed, cancelled or expired. No admin, no pause, no upgrade</span></div>
+<div class="b" style="left:1510px;top:642px;width:198px;height:136px"><b>USDC</b><span>Circle’s test token (ERC&#8209;3009)</span></div>
+<div class="b" style="left:1042px;top:802px;width:500px;height:170px"><b>Direct payments</b><span>Signed on the phone, sent to the network</span><div class="c" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px"><i><img src="/img/marks/base.svg">Base</i><i><img src="/img/marks/eth.svg">Ethereum</i><i><img src="/img/marks/bnb.svg">BNB</i><i><img src="/img/marks/trx.svg">Tron</i><i><img src="/img/marks/sol.svg">Solana</i><i><img src="/img/marks/btc.svg">Bitcoin</i></div></div>
+<div class="b" style="left:60px;top:1080px;width:350px;height:104px"><b>Live prices</b><span>CoinGecko and Coinbase</span></div>
+<div class="b" style="left:430px;top:1080px;width:350px;height:104px"><b>Updates over the air</b><span>Expo, same app version only</span></div>
+<div class="b w" style="left:1010px;top:1080px;width:730px;height:104px"><b>The recipient’s phone</b><span>Opens the link, makes a wallet, signs a claim for its own address</span></div>
+<svg class="l" viewBox="0 0 1800 1240" fill="none" stroke="#cfe0ff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto-start-reverse"><path d="M1.500 1.500 8 5 1.500 8.500" fill="none" stroke="#cfe0ff" stroke-width="1.900"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto"><path d="M1.500 1.500 8 5 1.500 8.500" fill="none" stroke="#6fd6a8" stroke-width="1.900"/></marker></defs>
+<g marker-end="url(#m)"><path d="M420 694V646"/><path d="M748 448H822Q850 448 850 420V320Q850 292 878 292H1034"/><path d="M748 576H892Q920 576 920 548V426Q920 398 948 398H1034"/><path d="M748 606H872Q900 606 900 634V859Q900 887 928 887H1034"/><path d="M1400 442V634"/><path d="M1450 710H1502"/><path d="M235 1080V1008"/><path d="M605 1080V1008"/><path d="M1740 1132H1756Q1774 1132 1774 1114V416Q1774 398 1756 398H1716" stroke-dasharray="3 11"/></g><path d="M1626 778V1072" stroke="#6fd6a8" marker-end="url(#g)"/></svg>
+<div class="t" style="left:802px;top:346px">Question</div><div class="t" style="left:872px;top:470px">Signed<br>payment</div><div class="t" style="left:852px;top:720px">Signed<br>transfer</div><div class="t" style="left:1310px;top:488px">Creates the payment</div><div class="t" style="left:1444px;top:1024px;color:#a9ecd0">USDC, once claimed</div><div class="t" style="left:1640px;top:488px">Signed claim</div><div class="t" style="left:442px;top:654px">Key, after unlock</div>
+</div></body></html>

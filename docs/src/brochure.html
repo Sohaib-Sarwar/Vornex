@@ -7,21 +7,18 @@ body{font:400 10.4pt/1.42 Geist;color:#07090e;letter-spacing:-.005em}
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:16mm 16mm 14mm}
 h1,h2{font-weight:500;letter-spacing:-.042em;line-height:1.02}h2{font-size:31pt}h3{font-size:12.6pt;font-weight:600;letter-spacing:-.018em;line-height:1.2}
 .grey{color:#5c6575}.soft{color:#d3dbe8}
-.phone{background:linear-gradient(135deg,#a9b4c6,#3b475e 30%,#141a26 60%,#8390a8);padding:1.25mm;border-radius:7.2mm;box-shadow:0 5mm 12mm rgba(4,8,18,.35)}
-.phone img{display:block;width:100%;border-radius:6mm}
+.phone{position:relative;background:#000;padding:1.1mm;border-radius:7.4mm;box-shadow:0 0 0 .3mm #565a63,0 5mm 12mm rgba(4,8,18,.35)}.phone:after{content:"";position:absolute;top:2.1mm;left:50%;width:28%;aspect-ratio:3.7;margin-left:-14%;border-radius:4mm;background:#000}
+.phone img{display:block;width:100%;border-radius:6.4mm}
 .dark{color:#fff;background:#06080d}
 /* cover */
-.page.cover{background:radial-gradient(130% 60% at 50% 74%,#7d9acb 0,#3f61a3 22%,#1c2f5a 46%,transparent 76%),#06080d}
-.cover h1{font-size:58pt;margin-top:20mm}.cover .sub{font-size:16pt;margin-top:6mm;color:#d3dbe8}
-.brand{display:flex;align-items:center;gap:3mm;font-size:15pt;font-weight:500}.brand svg{width:9mm}
+.page.cover{background:#03050a}.page.cover>*{position:relative;z-index:2}.page.cover .art{position:absolute;z-index:1;inset:0;width:210mm;height:297mm}
+.cover h1{font-size:59pt;margin-top:15mm;white-space:nowrap;letter-spacing:-.05em;line-height:.98}.cover .sub{font-size:16pt;margin-top:6mm;color:#d3dbe8}
+.brand{display:flex;align-items:center;gap:3mm;font-size:17pt;font-weight:500;letter-spacing:-.02em}.brand svg{width:10mm}
 .top{display:flex;justify-content:space-between;align-items:center}
-.stage{position:absolute;left:1mm;top:112mm;width:208mm}
-.foot{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#07090e;border-radius:11mm 11mm 0 0;padding:8mm 16mm 9mm;display:flex;justify-content:space-between;align-items:center;z-index:3}
-.foot b{font-weight:600;font-size:12.6pt;letter-spacing:-.018em}
 /* features */
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm 7mm;margin-top:9mm}
 .feat .shot{height:78mm;border-radius:7mm;background:#eef1f5;overflow:hidden;padding:6mm 7.5mm 0}.feat .shot.n{background:radial-gradient(100% 80% at 50% 0,#5876ad,#22345d 60%,#101a33)}
-.feat .phone{box-shadow:none}.feat h3{margin-top:4mm}.feat p{color:#5c6575;margin-top:1mm}
+.feat .phone{box-shadow:0 0 0 .3mm #565a63}.feat h3{margin-top:4mm}.feat p{color:#5c6575;margin-top:1mm}
 .nets{display:flex;justify-content:space-between;margin-top:9mm;padding-top:6mm;border-top:.3mm solid #dde2e9;font-weight:500}.nets span{display:flex;align-items:center;gap:2mm}.nets img{width:6.4mm}
 /* security */
 .sec{background:radial-gradient(70% 34% at 88% 24%,#8d3c30,#41201d 48%,transparent 80%),#06080d}
@@ -37,10 +34,9 @@ h1,h2{font-weight:500;letter-spacing:-.042em;line-height:1.02}h2{font-size:31pt}
 .end h2{font-size:27pt}.end img{width:35mm;border-radius:4.5mm}
 </style></head><body>
 <section class="page dark cover">
-  <div class="top"><div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>Vornex</div><span class="soft">Semester project, Fall 2026</span></div>
-  <h1>Send money home<br>with just a link</h1><p class="sub">A secure wallet for eight coins on six networks.</p>
-  <img class="stage" src="/img/phones.webp">
-  <div class="foot"><div><b>CS-484 Information Security</b><br><span class="grey">NUST School of Electrical Engineering and Computer Science</span></div><div style="text-align:right">{{TEAM}}</div></div>
+  <div class="top"><div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>Vornex</div><span class="soft">Product brochure 2026</span></div>
+  <h1>Send money home<br>with a single link</h1><p class="sub">Eight digital assets. Six networks. One wallet.</p>
+  <img class="art" src="/art/cover-page.jpg">
 </section>
 <section class="page">
   <h2>What it does</h2>
@@ -91,6 +87,6 @@ h1,h2{font-weight:500;letter-spacing:-.042em;line-height:1.02}h2{font-size:31pt}
     <li>Alwen et al., “Scrypt Is Maximally Memory-Hard”, EUROCRYPT 2017.</li>
     <li>Official documents: Samsung Knox Vault whitepaper, Android Keystore, OWASP MASVS and Password Storage, BIP-39, RFC 7914, ERC-3009.</li>
   </ol>
-  <p class="grey" style="margin-top:4mm;font-size:8.8pt">Vornex runs on public test networks. Screens show a sample account, and its money has no real value.</p>
-  <div class="end"><div><h2>Try it</h2><p class="soft" style="margin-top:3mm;font-size:12pt">Scan for the app, the film and the code.<br>vornexapp.vercel.app</p></div><img src="/img/marks/qr.svg"></div>
+  <p class="grey" style="margin-top:4mm;font-size:8.8pt">Vornex runs on public test networks. Screens show a sample account, and its money has no real value.<br>{{TEAM}}. CS-484 Information Security, NUST SEECS, Fall 2026.</p>
+  <div class="end"><div><h2>Try it</h2><p class="soft" style="margin-top:3mm;font-size:12pt">Scan for the app, the demonstration and the source code.<br>vornexapp.vercel.app</p></div><img src="/img/marks/qr.svg"></div>
 </section></body></html>

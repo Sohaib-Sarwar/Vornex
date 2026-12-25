@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocal } from '@/lib/currency';
 import { usdParts } from '@/lib/money';
@@ -22,6 +22,9 @@ export default function Home() {
   const { total } = useTotal();
   const balance = total ?? BigInt(s.usdc);
   const { whole, cents } = usdParts(balance);
+  const { width } = useWindowDimensions();
+  const big = Math.min(80, width * 0.161);
+  const face = Math.max(66, (width - 96) / Math.max(4, Math.floor((width - 96) / 84))); // whole faces only, none cut in half
   // As many coins as fit between the heading and the bar, sharing the space so none is left empty.
   const [height, setHeight] = useState(0), [sheetTop, setSheetTop] = useState(0), [assetsTop, setAssetsTop] = useState(0), [listTop, setListTop] = useState(0);
   const room = listTop ? height - sheetTop - assetsTop - listTop - inset.bottom - 92 : 0;
@@ -42,8 +45,8 @@ export default function Home() {
             </Press>
             <IconBtn n="chat" label="Ask Vornex" onPress={() => router.push('/helper')} />
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><T size={15} c={C.soft}>Total balance</T><Eye /></View>
-          <T size={44} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={s.hidden ? 'Hidden' : `$${whole}.${cents}`}>{s.hidden ? '••••••' : <>${whole}<T size={44} w="m" c={C.steel}>.{cents}</T></>}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 14 }}><T size={16} c={C.soft}>Balance</T><Eye /></View>
+          <T size={big} w="m" c={C.white} lh={1.1} maxFontSizeMultiplier={1} style={{ letterSpacing: -big * 0.038, marginTop: -4 }} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={s.hidden ? 'Hidden' : `$${whole}.${cents}`}>{s.hidden ? '••••••' : <>${whole}<T size={big} w="m" c={C.steel} maxFontSizeMultiplier={1} style={{ letterSpacing: -big * 0.038 }}>.{cents}</T></>}</T>
           <Press onPress={() => setPicking(true)} accessibilityLabel={`Shown in ${local.code}. Change currency`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
             <T size={17} w="m" c={C.soft}>{s.hidden ? DOTS : local.show(balance) ?? 'Test USDC'}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' }}><T size={13} w="s" c={C.white}>{local.code}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={13} c={C.white} w={2.4} /></View></View>
@@ -59,7 +62,7 @@ export default function Home() {
           <View style={{ flexDirection: 'row' }}>
           <ScrollView overScrollMode="never" bounces={false} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingLeft: 12 }}>
             {s.people.map((p) => (
-              <Press key={p.id} accessibilityLabel={`Send to ${p.name}`} onPress={() => router.push({ pathname: '/send', params: { person: p.id } })} style={{ width: 76, alignItems: 'center', gap: 7 }}>
+              <Press key={p.id} accessibilityLabel={`Send to ${p.name}`} onPress={() => router.push({ pathname: '/send', params: { person: p.id } })} style={{ width: face, alignItems: 'center', gap: 7 }}>
                 <Avatar name={p.name} photo={p.photo} size={56} /><T size={14} w="m" numberOfLines={1}>{p.name}</T>
               </Press>
             ))}

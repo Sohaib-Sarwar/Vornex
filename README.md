@@ -27,11 +27,11 @@
   <img src="https://img.shields.io/badge/tests-65%20passing-2ea44f" alt="65 tests passing" />
 </p>
 
-<a href="https://vornexapp.vercel.app/#demo"><img src="docs/art/cover.png" alt="Vornex demonstration video: click to play" width="900" /></a>
+<a href="https://vornex-wallet.vercel.app/#demo"><img src="docs/art/cover.png" alt="Vornex demonstration video: click to play" width="900" /></a>
 
 <sub>▶ Click for the narrated demonstration. It uses a sample account on public test networks, and a synthetic voice.</sub>
 
-<p><a href="https://vornexapp.vercel.app"><strong>Website</strong></a> · <a href="https://vornexapp.vercel.app/#demo"><strong>Demonstration</strong></a> · <a href="https://vornexapp.vercel.app/download"><strong>Android app</strong></a> · <a href="web/static/docs/vornex-brochure.pdf"><strong>Brochure</strong></a></p>
+<p><a href="https://vornex-wallet.vercel.app"><strong>Website</strong></a> · <a href="https://vornex-wallet.vercel.app/#demo"><strong>Demonstration</strong></a> · <a href="https://vornex-wallet.vercel.app/download"><strong>Android app</strong></a> · <a href="web/static/docs/vornex-brochure.pdf"><strong>Brochure</strong></a></p>
 
 </div>
 

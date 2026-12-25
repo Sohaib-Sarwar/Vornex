@@ -6,7 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { Address, Hex, LocalAccount } from 'viem';
 import { CHAIN_ID, readChain, USDC_ADDRESS } from './chain';
 
-export const SITE = process.env.EXPO_PUBLIC_SITE_URL || 'https://vornexapp.vercel.app';
+export const SITE = process.env.EXPO_PUBLIC_SITE_URL || 'https://vornex-wallet.vercel.app';
 
 export interface Service { live: boolean; escrow: Address | null; ai: boolean }
 let service: Service = { live: false, escrow: null, ai: false };

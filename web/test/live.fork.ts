@@ -81,7 +81,7 @@ const link = async (amount: bigint, hours = 24n) => {
 const read = async (id: `0x${string}`) => { const r = await readChain.readContract({ address: escrow, abi: core.escrowAbi, functionName: "remittances", args: [id] }); return { status: core.LINK_STATUS[r[2]], amount: r[4] }; };
 
 const a = await link(20_000_000n);
-const opened = core.parseClaimLink(core.buildClaimLink("https://vornexapp.vercel.app", a.id, a.secret))!;
+const opened = core.parseClaimLink(core.buildClaimLink("https://vornex-wallet.vercel.app", a.id, a.secret))!;
 assert.deepEqual(await read(opened.id), { status: "waiting", amount: 20_000_000n });
 const claimSig = await core.signClaim(d, opened.secret, opened.id, receiver.address);
 assert.equal((await post({ action: "claim", id: a.id, recipient: thief.address, signature: claimSig })).error, "REFUSED");

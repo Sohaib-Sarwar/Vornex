@@ -133,6 +133,29 @@ test('helper works figures out itself, from live rates', async () => {
   assert.match((await answer('send 500 to ammi', me, ask)).text, /You have \$100/);
   assert.equal((await answer('send 20 to ammi', me, ask)).draft?.amount, 20_000_000n);
 });
+test('helper understands rupees, coins, first names and questions about the past', async () => {
+  const now = Date.now(), prices = fromCoinbase(coinbase, 1), zero = { usdc: 0n, usdt: 0n, eth1: 0n, btc: 0n, bnb: 0n, sol: 0n, trx: 0n, eth: 0n };
+  const pay = (kind: 'in' | 'out', name: string, amount: string, ago: number) => ({ kind, name, amount, at: now - ago, status: 'complete' });
+  const me = { ...nobody, prices, people: [{ name: 'Hira', address: ME }, { name: 'Dada Abu', address: null }, { name: 'Ali', address: null }], held: { ...zero, usdc: 100_000_000n, btc: 1_000_000n }, txs: [pay('out', 'Hira', '42500000', 1000), pay('in', 'Ali', '9000000', 2000), pay('out', 'Ali', '5000000', 20 * 86_400_000)] };
+  const say = (t: string) => answer(t, me);
+  // Rupees are never mistaken for dollars.
+  assert.equal((await say('send 5,000 rupees to Hira')).draft!.amount, BigInt(Math.floor(5000 / 276.57 / prices.coins.usdc.usd * 100)) * 10_000n);
+  assert.equal((await say('Hira ko 5k rupees bhejo')).draft!.contactName, 'Hira');
+  const coin = await say('send 0.01 btc to Hira');
+  assert.equal(coin.draft, undefined); assert.deepEqual(coin.go!.slice(1), ['/pay', { c: 'btc' }]);
+  assert.equal((await say('send 20 to dada')).draft!.contactName, 'Dada Abu');
+  for (const t of ['did I send 20 to Hira?', 'how do I send money?', 'send 20 to Alia', 'send 20 to Hira and 30 to Ali']) assert.equal((await say(t)).draft, undefined, t);
+  assert.deepEqual((await say('send 20 to Hira and 30 to Ali')).next, ['Send 20 to Hira', 'Send 20 to Ali']);
+  assert.equal((await say('how do I send money?')).go![1], '/send');
+  assert.deepEqual((await say('how much did I send this week?')).figure, ['$42.50', 'Sent in 7 days']);
+  assert.deepEqual((await say('how much did I send Ali this month')).figure, ['$5.00', 'Sent to Ali in 30 days']);
+  assert.match((await say('who paid me last?')).figure!.join(' '), /^\+\$9\.00 From Ali/);
+  assert.equal((await say('how much bitcoin do I have')).figure![0], '0.01 BTC');
+  assert.ok(Number((await say('what is my balance')).figure![0].replace(/[$,]/g, '')) > 100);
+  assert.deepEqual((await say('swap 50 usdc to eth')).go!.slice(1), ['/swap', { from: 'usdc', to: 'eth' }]);
+  assert.match((await say('how do I change my PIN')).text, /Change your PIN/);
+  assert.match((await say('hello')).text, /^Hi/);
+});
 test('helper checks an address on the phone and never sends it away', async () => {
   let asked = 0;
   const ask = async () => { asked++; return { text: 'hi' }; };
@@ -149,7 +172,10 @@ test('helper never passes a secret to the model, and works when it is down', asy
   const ask = async () => { asked++; throw new Error('down'); };
   assert.match((await answer('my words are test test test test test test test test test test test junk', nobody, ask)).text, /haven’t read it/);
   assert.equal(asked, 0);
-  assert.match((await answer('tell me a joke', nobody, ask)).text, /I can help/);
+  assert.match((await answer('tell me a joke', nobody, ask)).text, /can’t reach the AI/);
+  assert.equal(asked, 1);
+  assert.match((await answer('tell me a joke', nobody)).text, /I can help/);
+  assert.equal((await answer('my key is 5J3mBbAH58CpQ3Y5RNJpUKPE62SQ5tfcvU2JpbnkeyhfsYB1Jcn', nobody, ask)).tone, 'stop');
   assert.equal(asked, 1);
 });
 

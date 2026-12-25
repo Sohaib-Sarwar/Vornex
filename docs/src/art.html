@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;font-weight:500;src:url(/fonts/500.woff2)}@font-face{font-family:Geist;font-weight:400;src:url(/fonts/400.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Geist;color:#fff;background:transparent}
+.phone{background:linear-gradient(135deg,#c3ccda,#46536b 26%,#10151f 58%,#93a0b8);padding:9px;border-radius:54px;box-shadow:0 50px 90px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.35)}.phone img{display:block;width:100%;border-radius:46px}
+#phones{position:relative;width:1180px;height:900px;perspective:2600px}#phones .phone{position:absolute;width:350px}
+#phones .a{left:70px;top:95px;transform:rotateY(26deg) rotateZ(-3deg)}#phones .c{right:70px;top:95px;transform:rotateY(-26deg) rotateZ(3deg)}#phones .b{left:397px;top:20px;width:386px;z-index:2}
+.cover{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(58% 62% at 71% 58%,#8fb0ea 0,#4a73c4 13%,#22428a 30%,#0f1e42 52%,transparent 78%),#04060b}
+.cover:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.22) 1px,transparent 1.5px) 0 0/22px 22px;mask:radial-gradient(60% 70% at 72% 56%,#000,transparent 75%)}
+.cover h1{position:absolute;left:120px;top:372px;font-weight:500;font-size:124px;letter-spacing:-.05em;line-height:.98}.cover p{position:absolute;left:124px;top:650px;font-size:34px;color:#d3dbe8;letter-spacing:-.01em}
+.brand{position:absolute;left:120px;top:96px;display:flex;gap:18px;align-items:center;font-size:36px;font-weight:500}.brand svg{width:54px}
+.note{position:absolute;left:124px;bottom:90px;font-size:24px;color:#a9b7ce}
+.scene{position:absolute;left:910px;top:0;width:1010px;height:1080px;perspective:2200px}
+.scene .phone{position:absolute;left:315px;top:112px;width:392px;transform:rotateY(-20deg) rotateX(8deg) rotateZ(5deg)}
+svg.ring{position:absolute;left:0;top:0;width:1010px;height:1080px;overflow:visible}
+.coin{position:absolute;width:var(--s);height:var(--s);border-radius:50%;box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 44px rgba(143,176,234,.35)}
+.back{filter:brightness(.72) blur(1px)}
+</style></head><body><script>
+const kind=new URLSearchParams(location.search).get('k'),q=new URLSearchParams(location.search);
+const mark='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>';
+const ph=(n,c='')=>`<div class="phone ${c}"><img src="/shots/${n}.webp"></div>`;
+if(kind==='phones')document.body.innerHTML=`<div id="phones">${ph('assets','a')}${ph('home','b')}${ph('code','c')}</div>`;
+else{const cx=515,cy=560,T=-17*Math.PI/180,at=(a,rx,ry)=>{const x=rx*Math.cos(a),y=ry*Math.sin(a);return[cx+x*Math.cos(T)-y*Math.sin(T),cy+x*Math.sin(T)+y*Math.cos(T)]};
+const arc=(rx,ry,a,b)=>Array.from({length:91},(_,i)=>at(a+(b-a)*i/90,rx,ry)).map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+const ring=(a,b,front)=>`<svg class="ring" viewBox="0 0 1010 1080"><g fill="none" stroke-linecap="round"><path d="M${arc(470,150,a,b)}" stroke="#cfe0ff" stroke-opacity="${front?.95:.35}" stroke-width="${front?3:2}"/><path d="M${arc(470,150,a,b)}" stroke="#8fb0ff" stroke-opacity="${front?.25:.12}" stroke-width="16"/><path d="M${arc(560,196,a,b)}" stroke="#fff" stroke-opacity="${front?.28:.12}" stroke-width="1.5" stroke-dasharray="2 12"/></g></svg>`;
+const coin=(n,d,rx,ry,s,back)=>{const[x,y]=at(d*Math.PI/180,rx,ry);return`<img class="coin ${back?'back':''}" style="--s:${s}px;left:${x-s/2}px;top:${y-s/2}px" src="/img/marks/${n}.svg">`};
+document.body.innerHTML=`<div class="cover"><div class="scene">${ring(Math.PI,2*Math.PI,false)}${coin('sol',215,470,150,64,1)}${coin('trx',322,470,150,62,1)}${ph(q.get('shot')||'home')}${ring(0,Math.PI,true)}${coin('btc',28,470,150,96)}${coin('eth',84,470,150,116)}${coin('usdc',150,470,150,104)}${coin('bnb',118,560,196,64)}</div>
+<div class="brand">${mark}Vornex</div><h1>${q.get('t')||'Send money home<br>with just a link'}</h1><p>${q.get('p')||'A secure wallet for eight coins on six networks'}</p>${q.get('n')?`<div class="note">${q.get('n')}</div>`:''}</div>`}
+</script></body></html>

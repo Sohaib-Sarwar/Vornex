@@ -17,10 +17,10 @@ import { Choice, Sheet } from '@/ui/sheet';
 export default function Swap() {
   const s = useStore();
   const { prices } = usePrices();
-  const { from: given } = useLocalSearchParams<{ from?: string }>();
+  const { from: given, to: into } = useLocalSearchParams<{ from?: string; to?: string }>();
   const demo = s.mode === 'demo';
   const [from, setFrom] = useState<Coin>(isCoinId(given) ? given : 'usdc');
-  const [to, setTo] = useState<Coin>(given === 'eth' ? 'usdc' : 'eth');
+  const [to, setTo] = useState<Coin>(isCoinId(into) && into !== given ? into : given === 'eth' ? 'usdc' : 'eth');
   const [text, setText] = useState('0');
   const [priced, setPriced] = useState<{ key: string; pair: string; put: bigint; out: bigint } | null>(null);
   const [error, setError] = useState<string>();

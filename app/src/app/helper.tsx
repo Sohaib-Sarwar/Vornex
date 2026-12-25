@@ -9,7 +9,8 @@ import { answer, type Reply } from '@/lib/helper';
 import { usd } from '@/lib/money';
 import { usePrices } from '@/lib/prices';
 import { askModel, getService } from '@/lib/relay';
-import { useStore } from '@/lib/store';
+import { COIN_IDS, type Coin } from '@/lib/coins';
+import { balanceOf, useStore } from '@/lib/store';
 import { Avatar, Bg, Btn, C, Icon, IconBtn, IMG, Mark, Press, T, type IconName } from '@/ui/kit';
 import { Clock, goBack } from '@/ui/screen';
 
@@ -27,7 +28,7 @@ function Thinking() {
 
 export default function Helper() {
   const inset = useSafeAreaInsets();
-  const { people, usdc, currency } = useStore();
+  const s = useStore(), { people, usdc, currency, txs } = s;
   const { prices } = usePrices();
   const local = useLocal();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -48,7 +49,7 @@ export default function Helper() {
     setTurns((t) => [...t, { text: words.trim(), mine: true }]);
     // Only what the AI already saw is sent back to it. Balances and addresses never are.
     const before = turns.flatMap((t, i) => (t.ai && turns[i - 1]?.mine ? [{ me: turns[i - 1]!.text, ai: t.text }] : []));
-    const [reply] = await Promise.all([answer(words, { people, usdc: BigInt(usdc), prices, currency }, ai ? askModel : undefined, before), new Promise((r) => setTimeout(r, 380))]);
+    const [reply] = await Promise.all([answer(words, { people, usdc: BigInt(usdc), prices, currency, txs, held: Object.fromEntries(COIN_IDS.map((c) => [c, balanceOf(s, c)])) as Record<Coin, bigint> }, ai ? askModel : undefined, before), new Promise((r) => setTimeout(r, 380))]);
     setTurns((t) => [...t, reply]); setBusy(false);
   };
   const last = turns.at(-1);

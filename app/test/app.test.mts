@@ -5,6 +5,8 @@ import { test } from 'node:test';
 // The app's bundler knows this name; plain Node has to be told.
 registerHooks({ resolve: (s, c, next) => next(s === '@vornex/core' ? new URL('../../core/src/index.ts', import.meta.url).href : s, c) });
 const { CODES, CURRENCIES, convert, fromCoinbase, keepKnown, fromGecko, loadPrices, showUnit, GECKO } = await import('../src/lib/rates.ts');
+const { flowOf, lastDays, swapped } = await import('../src/lib/flow.ts');
+const { gainOf, history, moved, totalGain } = await import('../src/lib/gains.ts');
 const { group, parseAmount, pressKey, usd } = await import('../src/lib/money.ts');
 const { paymentUri, readCode } = await import('../src/lib/code.ts');
 const { fromUnits, marketQuote, minimumOut, toUnits } = await import('../src/lib/swap.ts');
@@ -86,6 +88,31 @@ test('a coin the backup service lacks keeps its last price for a day', () => {
   assert.equal(later(2).coins.trx.usd, 0.28); assert.equal(later(2).coins.eth.change, null); assert.equal(later(0.5).coins.eth.change, 1.01);
   assert.equal(later(25).coins.trx.usd, 0);
   assert.equal(keepKnown(fromCoinbase(coinbase, first.at + 26 * 3_600_000), later(23)).coins.trx.usd, 0);
+});
+test('gains: dollars from percent, a wrong total is never shown', () => {
+  assert.equal(gainOf(110, 10).gain!.toFixed(2), '10.00'); assert.equal(gainOf(90, -10).gain!.toFixed(2), '-10.00');
+  const all = totalGain([gainOf(110, 10), gainOf(90, -10), gainOf(0, null)]);
+  assert.equal(all.value, 200); assert.ok(Math.abs(all.gain!) < 1e-9);
+  assert.equal(totalGain([gainOf(110, 10), gainOf(50, null)]).gain, null);
+  assert.equal(totalGain([]).gain, null);
+});
+test('gains: the chart adds up what is held, hour by hour', () => {
+  const none = { usdc: 0, usdt: 0, eth1: 0, btc: 0, bnb: 0, sol: 0, trx: 0, eth: 0 }, points = { bitcoin: Array.from({ length: 60 }, (_, i) => 100 + i), ethereum: Array.from({ length: 58 }, () => 10) };
+  const week = history({ ...none, btc: 2, eth: 1 }, points, 'week');
+  assert.equal(week.length, 58); assert.equal(week[0], 2 * 102 + 10); assert.equal(week.at(-1), 2 * 159 + 10);
+  assert.equal(history({ ...none, btc: 1 }, points, 'day').length, 25);
+  assert.deepEqual(history({ ...none, btc: 1, sol: 1 }, points, 'week'), []);
+  const p = fromGecko(gecko);
+  assert.equal(moved('eth', 'day', p, {}), 1.01); assert.equal(moved('btc', 'week', p, {}), null);
+  assert.equal(moved('btc', 'week', p, { bitcoin: [p.coins.btc.usd / 2, ...points.bitcoin] })!.toFixed(0), '100');
+});
+test('activity: money in and out, without returned links and swaps', () => {
+  const now = new Date(2026, 11, 25, 9).getTime(), at = (d: number, h = 23) => new Date(2026, 11, 25 - d, h).getTime();
+  const tx = (kind: 'in' | 'out' | 'link' | 'swap', amount: string, when: number, status = 'complete') => ({ kind, amount, at: when, status });
+  const txs = [tx('in', '100100000', at(0, 1)), tx('out', '40200000', at(1)), tx('link', '10000000', at(1, 0), 'waiting'), tx('link', '15000000', at(1), 'returned'), tx('out', '5000000', at(2), 'failed'), tx('swap', '100000000', at(0, 2)), tx('in', '7000000', at(6, 0)), tx('in', '9000000', at(7))];
+  assert.deepEqual(flowOf(lastDays(txs, 1, now)), { in: 100.1, out: 0 }); assert.deepEqual(flowOf(lastDays(txs, 7, now)), { in: 107.1, out: 50.2 });
+  assert.equal(flowOf(lastDays(txs, 30, now)).in, 116.1); assert.deepEqual(flowOf([]), { in: 0, out: 0 });
+  assert.equal(swapped(txs), 100);
 });
 test('helper drafts only what was typed, for a saved person', () => {
   assert.deepEqual(readLocally('please send 20 to ammi', ['Ammi', 'Bilal']), { contactName: 'Ammi', amount: 20_000_000n });

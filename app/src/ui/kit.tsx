@@ -16,7 +16,7 @@ const DARK: typeof LIGHT = {
   red: '#FF8F80', green: '#5FCB9D', spark: '#8FB0F5',
 };
 /** Colours. The first group never changes, the rest follows the light or dark theme. */
-export const C = { ink: '#07090E', white: '#FFFFFF', soft: '#D3DBE8', steel: '#A9B7CE', deep: '#2B4A8C', stop: '#B3271A', redSoft: '#FFD9D3', dark: false, ...LIGHT };
+export const C = { ink: '#07090E', white: '#FFFFFF', soft: '#D3DBE8', steel: '#A9B7CE', deep: '#2B4A8C', stop: '#B3271A', redSoft: '#FFD9D3', /** gain and loss on a dark header */ up: '#6FD6A8', down: '#FF9A8C', dark: false, ...LIGHT };
 /** Call before drawing. The app root draws everything again when the theme changes. */
 export const applyTheme = (dark: boolean) => { Object.assign(C, dark ? DARK : LIGHT, { dark }); };
 const FONT = { r: 'Geist_400Regular', m: 'Geist_500Medium', s: 'Geist_600SemiBold' };

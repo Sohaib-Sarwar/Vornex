@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { getJson } from '@/lib/http';
+import { useCharts } from '@/lib/charts';
+import { lineOf } from '@/lib/gains';
 import { priceAge, usePrices } from '@/lib/prices';
 import { COIN_IDS, COINS } from '@/lib/coins';
 import { convert, IDS, isCoin, showUnit, type Unit } from '@/lib/rates';
@@ -14,20 +15,6 @@ import { CurrencyRows, Sheet } from '@/ui/sheet';
 
 /** The same coin on two networks has one price, so it is listed once. */
 const LIST = COIN_IDS.filter((c) => c !== 'eth1');
-let charts: { at: number; points: Partial<Record<string, number[]>> } = { at: 0, points: {} };
-
-/** One request for every chart: the last day out of CoinGecko's seven-day lines. */
-function useCharts() {
-  const [points, setPoints] = useState(charts.points);
-  useEffect(() => {
-    if (charts.at > Date.now() - 600_000) return;
-    getJson(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true&ids=${LIST.map((c) => IDS[c]).join(',')}`).then((j) => {
-      const all = Object.fromEntries((j as { id: string; sparkline_in_7d?: { price?: number[] } }[]).map((x) => [x.id, (x.sparkline_in_7d?.price ?? []).slice(-25).filter(Number.isFinite)]));
-      charts = { at: Date.now(), points: all }; setPoints(all);
-    }, () => {}); // the chart is a nicety: without it the price still shows
-  }, []);
-  return points;
-}
 
 function Spark({ points = [] }: { points?: number[] }) {
   if (points.length < 2) return <View style={{ width: 84 }} />;
@@ -106,7 +93,7 @@ export default function Prices() {
             <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexGrow: 1, maxHeight: 76, minHeight: 56 }}>
               <CoinMark c={c} size={42} />
               <T size={17} w="s" style={{ flex: 1 }}>{COINS[c].symbol}</T>
-              {c !== 'usdc' && c !== 'usdt' && <Spark points={lines[IDS[c]]} />}
+              {c !== 'usdc' && c !== 'usdt' && <Spark points={lineOf(lines[IDS[c]], 'day')} />}
               <View style={{ alignItems: 'flex-end', minWidth: 96 }}><T size={17} w="s">{q?.usd ? money(q.usd) : '…'}</T>
                 <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q ? ' ' : steady ? 'Steady' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></View>
             </View>

@@ -19,7 +19,7 @@ export default function Home() {
   const local = useLocal();
   const [picking, setPicking] = useState(false);
   useFocusEffect(useCallback(() => { void refresh(); }, []));
-  const { total } = useTotal();
+  const total = useTotal();
   const balance = total ?? BigInt(s.usdc);
   const { whole, cents } = usdParts(balance);
   const { width } = useWindowDimensions();
@@ -72,7 +72,7 @@ export default function Home() {
 
           <View onLayout={(e) => setAssetsTop(e.nativeEvent.layout.y)} style={{ paddingHorizontal: 22 }}>
             <View style={{ marginTop: 10, marginBottom: 4 }}><Section title="Assets" action="Swap" strong onPress={() => router.push('/swap')} /></View>
-            <View onLayout={(e) => setListTop(e.nativeEvent.layout.y)}>{COIN_IDS.slice(0, rows).map((c) => <CoinRow key={c} c={c} h={rowHeight} simple />)}</View>
+            <View onLayout={(e) => setListTop(e.nativeEvent.layout.y)}>{COIN_IDS.slice(0, rows).map((c) => <CoinRow key={c} c={c} h={rowHeight} />)}</View>
           </View>
         </View>
       </ScrollView>

@@ -1,21 +1,26 @@
 import { useState } from 'react';
 import { SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usd } from '@/lib/money';
+import { flowOf, lastDays, swapped } from '@/lib/flow';
 import { useStore, type Tx } from '@/lib/store';
-import { Bg, C, Icon, IMG, Press, T } from '@/ui/kit';
-import { DOTS, Eye, TxRow, when } from '@/ui/parts';
+import { Bg, C, IMG, Press, T } from '@/ui/kit';
+import { dollars, Eye, signed, Spans, tone, TxRow, when } from '@/ui/parts';
 import { Clock, useTopBar } from '@/ui/screen';
 
-const FILTERS: [string, (t: Tx) => boolean][] = [['All', () => true], ['Sent', (t) => t.kind === 'out' || t.kind === 'link'], ['Received', (t) => t.kind === 'in']];
-const total = (txs: Tx[], kinds: string[]) => txs.filter((t) => kinds.includes(t.kind) && t.at > Date.now() - 30 * 86_400_000 && ['complete', 'claimed', 'waiting', 'pending'].includes(t.status)).reduce((a, t) => a + BigInt(t.amount), 0n);
+const FILTERS: [string, (t: Tx) => boolean][] = [['All', () => true], ['Sent', (t) => t.kind === 'out' || t.kind === 'link'], ['Received', (t) => t.kind === 'in'], ['Swaps', (t) => t.kind === 'swap']];
+const SPANS = [['7', '7D', 'Seven days'], ['30', '30D', 'Thirty days']] as const;
 
-/** Payments by day, under what went out and came in this month. */
+/** Payments by day, under what came in and went out. */
 export default function Activity() {
   const inset = useSafeAreaInsets();
   const top = useTopBar(C.night, IMG.hero);
   const { txs, hidden } = useStore();
   const [f, setF] = useState(0);
+  const [span, setSpan] = useState<'7' | '30'>('7');
+  const recent = lastDays(txs, Number(span)), sum = flowOf(recent);
+  // The big number answers the chosen filter.
+  const [figure, note] = ([[sum.in - sum.out, 'Received minus sent'], [-sum.out, 'Sent'], [sum.in, 'Received'], [swapped(recent), 'Swapped']] as const)[f]!;
+  const plain = FILTERS[f]![0] === 'Swaps';
   const days = new Map<string, Tx[]>();
   for (const t of txs.filter(FILTERS[f]![1])) { const k = when(t.at).replace(/^[ty]/, (c) => c.toUpperCase()); days.set(k, [...(days.get(k) ?? []), t]); }
   return (
@@ -24,21 +29,25 @@ export default function Activity() {
       <SectionList overScrollMode="never" bounces={false} showsVerticalScrollIndicator={false} onScroll={top.onScroll} scrollEventThrottle={32} stickySectionHeadersEnabled={false}
         sections={[...days].map(([title, data]) => ({ title, data }))} keyExtractor={(t) => t.id} contentContainerStyle={{ paddingBottom: inset.bottom + 100 }}
         renderItem={({ item }) => <View style={{ paddingHorizontal: 22 }}><TxRow t={item} day /></View>}
-        renderSectionHeader={({ section }) => <T size={14} w="m" c={C.grey} style={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: 2 }}>{section.title}</T>}
+        renderSectionHeader={({ section }) => {
+          const d = flowOf(section.data), n = d.in - d.out;
+          return (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 16, paddingBottom: 2 }}>
+              <T size={14} w="m" c={C.grey}>{section.title}</T>
+              {!hidden && (d.in > 0 || d.out > 0) && <T size={14} w="m" c={tone(n)}>{signed(n)}</T>}
+            </View>
+          );
+        }}
         ListHeaderComponent={
           <>
-            <View style={{ backgroundColor: C.night, paddingTop: inset.top + 12, paddingHorizontal: 22, paddingBottom: 48 }}>
+            <View style={{ backgroundColor: C.night, paddingTop: inset.top + 12, paddingHorizontal: 22, paddingBottom: 46 }}>
               <Bg img={IMG.hero} />
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}><T size={36} w="m" c={C.white} style={{ flex: 1 }} accessibilityRole="header">Activity</T><Eye /></View>
-              <View style={{ flexDirection: 'row', marginTop: 16 }}>
-                {([['up', 'Sent', ['out', 'link']], ['down', 'Received', ['in']]] as const).map(([n, title, kinds]) => (
-                  <View key={title} accessible accessibilityLabel={hidden ? `${title}, hidden` : `${title} ${usd(total(txs, [...kinds]))} in 30 days`} style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon n={n} size={14} c={C.steel} w={2.2} /><T size={15} c={C.soft}>{title}</T></View>
-                    <T size={25} w="m" c={C.white} numberOfLines={1} adjustsFontSizeToFit>{hidden ? DOTS : usd(total(txs, [...kinds]))}</T>
-                  </View>
-                ))}
+              <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50 }}><T size={36} w="m" c={C.white} style={{ flex: 1 }} accessibilityRole="header">Activity</T><Eye /></View>
+              <T size={40} w="m" c={hidden || plain ? C.white : tone(figure, true)} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 10 }}>{hidden ? '••••••' : plain ? dollars(figure) : signed(figure)}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36, marginTop: 4 }}>
+                <T size={15} c={C.soft} numberOfLines={1} style={{ flex: 1 }}>{note} in {span} days</T>
+                <Spans options={SPANS} value={span} onChange={setSpan} />
               </View>
-              <T size={13} c={C.steel} style={{ marginTop: 4 }}>Last 30 days</T>
             </View>
             <View style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.paper, paddingTop: 18, paddingHorizontal: 22 }}>
               <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: C.mist, padding: 4 }}>

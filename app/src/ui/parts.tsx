@@ -59,7 +59,7 @@ export function TxRow({ t, day }: { t: Tx; day?: boolean }) {
         <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)}{day ? `, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ` ${when(t.at)}`}</T>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <T size={17} w="m" c={back ? C.grey : C.text}>{!hidden && (t.kind === 'in' || t.kind === 'swap') ? '+' : ''}{amount}</T>
+        <T size={17} w="m" c={back || hidden ? C.grey : t.kind === 'in' ? C.green : C.text} style={back ? { textDecorationLine: 'line-through' } : undefined}>{hidden || back ? '' : t.kind === 'in' || t.kind === 'swap' ? '+' : '−'}{amount}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><NetMark n={netOf(t)} size={14} /><T size={14} c={C.grey}>{NETS[netOf(t)].name}</T></View>
       </View>
     </Press>
@@ -76,32 +76,38 @@ export const Section = ({ title, action, onPress, strong }: { title: string; act
 );
 
 export const dollars = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** Everything in this wallet in USDC base units, and how much that changed in a day. Null without prices. */
-export function useTotal(): { total: bigint | null; change: number | null } {
+const flat = (n: number | null) => n === null || Math.abs(n) < 0.005;
+/** "+$1.20" or "−$1.20", and no sign when nothing moved. */
+export const signed = (n: number, text = dollars(Math.abs(n))) => `${flat(n) ? '' : n < 0 ? '−' : '+'}${text}`;
+/** Green for a gain, red for a loss, grey when nothing moved. */
+export const tone = (n: number | null, onDark = false) => (flat(n) ? (onDark ? C.soft : C.grey) : n! < 0 ? (onDark ? C.down : C.red) : onDark ? C.up : C.green);
+
+/** A small switch on a dark header, such as 1D and 7D. */
+export function Spans<K extends string>({ options, value, onChange }: { options: readonly (readonly [K, string, string])[]; value: K; onChange: (k: K) => void }) {
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderRadius: 18, padding: 3, backgroundColor: 'rgba(255,255,255,0.14)' }}>
+      {options.map(([k, title, label]) => (
+        <Press key={k} accessibilityRole="tab" aria-selected={k === value} accessibilityLabel={label} hitSlop={8} onPress={() => onChange(k)} style={{ height: 30, borderRadius: 15, paddingHorizontal: 13, justifyContent: 'center', backgroundColor: k === value ? C.white : 'transparent' }}><T size={13} w="s" c={k === value ? C.ink : C.white} maxFontSizeMultiplier={1.15}>{title}</T></Press>
+      ))}
+    </View>
+  );
+}
+/** Everything in this wallet in USDC base units. Null without prices. */
+export function useTotal(): bigint | null {
   const s = useStore(), { prices } = usePrices();
-  if (!prices) return { total: null, change: null };
-  let now = 0, before = 0;
-  for (const c of COIN_IDS) { const v = worth(balanceOf(s, c), c, prices); now += v; before += v / (1 + (prices.coins[c].change ?? 0) / 100); }
-  return { total: BigInt(Math.round(now * 100)) * 10_000n, change: prices.coins.btc.change === null ? null : now - before };
+  return prices && BigInt(Math.round(COIN_IDS.reduce((a, c) => a + worth(balanceOf(s, c), c, prices), 0) * 100)) * 10_000n;
 }
 
-/** A coin, the network it is on, its live price, and how much this wallet has. */
-export function CoinRow({ c, h = 64, simple }: { c: Coin; h?: number; /** no market price, only what this wallet has */ simple?: boolean }) {
-  const s = useStore(), { prices } = usePrices();
-  const q = prices?.coins[c], units = balanceOf(s, c);
-  const steady = q?.change == null || Math.abs(q.change) < 0.005;
+/** A coin, the network it is on, and how much this wallet has. */
+export function CoinRow({ c, h }: { c: Coin; h: number }) {
+  const s = useStore(), { prices } = usePrices(), units = balanceOf(s, c);
   return (
     <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${s.hidden ? 'hidden' : fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: h }}>
       <CoinOn c={c} size={44} />
-      <View style={{ flex: 1 }}>
-        {simple ? <><T size={17} w="s">{COINS[c].symbol}</T><T size={14} c={C.grey}>{NETS[COINS[c].net].name}</T></> : <>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>
-        <T size={14} c={C.grey}>{q?.usd ? `$${q.usd.toLocaleString('en-US', { minimumFractionDigits: q.usd < 1000 ? 2 : 0, maximumFractionDigits: q.usd < 1 ? 3 : q.usd < 1000 ? 2 : 0 })}` : '…'}  <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q || steady ? '' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></T>
-        </>}
-      </View>
+      <View style={{ flex: 1 }}><T size={17} w="s">{COINS[c].symbol}</T><T size={14} c={C.grey}>{NETS[COINS[c].net].name}</T></View>
       <View style={{ alignItems: 'flex-end' }}>
         <T size={17} w="s">{s.hidden ? DOTS : fromUnits(units, c)}</T>
-        <T size={14} c={C.grey}>{s.hidden ? ' ' : q?.usd ? dollars(worth(units, c, prices!)) : ' '}</T>
+        <T size={14} c={C.grey}>{s.hidden || !prices?.coins[c].usd ? ' ' : dollars(worth(units, c, prices))}</T>
       </View>
     </Press>
   );

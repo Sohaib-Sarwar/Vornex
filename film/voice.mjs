@@ -1,10 +1,10 @@
-// Speaks the script with the open Kokoro voice. usage: KOKORO=<folder with node_modules> node voice.mjs
+// Speaks the script with the open Kokoro voice. usage: KOKORO=<folder with node_modules> node voice.mjs [line ...]   (no names: every line)
 import fs from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { LINES } from './script.mjs';
 const need = createRequire(`${process.env.KOKORO}/package.json`), load = async (n) => import(pathToFileURL(need.resolve(n)));
 const { KokoroTTS } = await load('kokoro-js');
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' });
-const times = {};
-for (const [name, text] of Object.entries(LINES)) {
+const only = process.argv.slice(2), times = only.length ? JSON.parse(fs.readFileSync('work/voice/times.json', 'utf8')).times : {};
+for (const [name, text] of Object.entries(LINES).filter(([n]) => !only.length || only.includes(n))) {
   const a = await tts.generate(text, { voice: 'am_michael', speed: 0.98 });
   let x = a.audio, i = 0, j = x.length - 1; while (Math.abs(x[i]) < 0.008) i++; while (Math.abs(x[j]) < 0.008) j--;
   x = x.slice(Math.max(0, i - 480), Math.min(x.length, j + 1900));

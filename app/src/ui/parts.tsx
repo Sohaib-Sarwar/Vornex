@@ -39,7 +39,7 @@ export const netOf = (t: Tx) => COINS[t.coin ?? 'usdc'].net;
 /** What moved, in its own coin. USDC is shown as dollars. */
 export const sumOf = (t: Tx) => (t.kind === 'swap' ? t.get! : t.coin ? `${fromUnits(BigInt(t.units!), t.coin)} ${COINS[t.coin].symbol}` : usd(BigInt(t.amount)));
 
-export function TxRow({ t }: { t: Tx }) {
+export function TxRow({ t, day }: { t: Tx; day?: boolean }) {
   const amount = sumOf(t);
   const back = t.status === 'cancelled' || t.status === 'returned' || t.status === 'failed';
   return (
@@ -48,7 +48,7 @@ export function TxRow({ t }: { t: Tx }) {
       {t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} /> : <Badged c={t.coin ?? 'usdc'} size={48}><Avatar name={t.name} photo={personById(t.personId)?.photo} /></Badged>}
       <View style={{ flex: 1 }}>
         <T size={17} w="m" numberOfLines={1}>{t.name}</T>
-        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)} {when(t.at)}</T>
+        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)}{day ? `, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ` ${when(t.at)}`}</T>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <T size={17} w="m" c={back ? C.grey : C.ink}>{t.kind === 'in' || t.kind === 'swap' ? '+' : ''}{amount}</T>
@@ -78,7 +78,7 @@ export function useTotal(): { total: bigint | null; change: number | null } {
 }
 
 /** A coin, the network it is on, its live price, and how much this wallet has. */
-export function CoinRow({ c, h = 64 }: { c: Coin; h?: number }) {
+export function CoinRow({ c, h = 64, simple }: { c: Coin; h?: number; /** no market price, only what this wallet has */ simple?: boolean }) {
   const s = useStore(), { prices } = usePrices();
   const q = prices?.coins[c], units = balanceOf(s, c);
   const steady = q?.change == null || Math.abs(q.change) < 0.005;
@@ -86,8 +86,10 @@ export function CoinRow({ c, h = 64 }: { c: Coin; h?: number }) {
     <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: h }}>
       <CoinOn c={c} size={44} />
       <View style={{ flex: 1 }}>
+        {simple ? <><T size={17} w="s">{COINS[c].symbol}</T><T size={14} c={C.grey}>{NETS[COINS[c].net].name}</T></> : <>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>
         <T size={14} c={C.grey}>{q?.usd ? `$${q.usd.toLocaleString('en-US', { minimumFractionDigits: q.usd < 1000 ? 2 : 0, maximumFractionDigits: q.usd < 1 ? 3 : q.usd < 1000 ? 2 : 0 })}` : '…'}  <T size={14} w="m" c={steady ? C.grey : q!.change! < 0 ? C.red : C.green}>{!q || steady ? '' : `${q.change! < 0 ? '−' : '+'}${Math.abs(q.change!).toFixed(2)}%`}</T></T>
+        </>}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <T size={17} w="s">{fromUnits(units, c)}</T>

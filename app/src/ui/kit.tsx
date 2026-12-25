@@ -1,7 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { COIN_IDS, COINS, type Coin, type Net } from '@/lib/coins';
 
 export const C = {
@@ -30,7 +30,7 @@ interface TProps extends TextProps { size?: number; w?: 'r' | 'm' | 's'; c?: str
 /** Large type is set tight, small type normally. Text follows the phone's font size setting. */
 export function T({ size = 16, w = 'r', c = C.ink, center, lh, style, ...rest }: TProps) {
   const s: TextStyle = {
-    fontFamily: FONT[w], fontSize: size, color: c, letterSpacing: size >= 40 ? -size * 0.05 : size >= 20 ? -size * 0.02 : 0,
+    fontFamily: FONT[w], fontSize: size, color: c, letterSpacing: size >= 40 ? -size * 0.022 : size >= 20 ? -size * 0.012 : 0,
     lineHeight: Math.round(size * (lh ?? (size >= 30 ? 1.08 : 1.4))), textAlign: center ? 'center' : 'left',
   };
   return <Text maxFontSizeMultiplier={size >= 30 ? 1.15 : 1.6} {...rest} style={[s, style]} />;
@@ -180,10 +180,24 @@ export const Bg = ({ img }: { img: ImageSource }) => <Image source={img} style={
 
 export const Line = ({ label, value, dark, onPress }: { label: string; value: string; dark?: boolean; onPress?: () => void }) => {
   const row = (
-    <View accessible={!onPress} accessibilityLabel={onPress ? undefined : `${label}: ${value}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 20, paddingVertical: 13 }}>
+    <View accessible={!onPress} accessibilityLabel={onPress ? undefined : `${label}: ${value}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 20, paddingVertical: 11 }}>
       <T size={16} c={dark ? C.steel : C.grey}>{label}</T>
       <T size={16} w="m" c={dark ? C.white : C.ink} style={{ flexShrink: 1, textAlign: 'right', textDecorationLine: onPress ? 'underline' : 'none' }}>{value}</T>
     </View>
   );
   return onPress ? <Press onPress={onPress} accessibilityLabel={`${label}: ${value}`}>{row}</Press> : row;
 };
+
+/** A round glass button with a plus, to add a person. */
+export function GlassPlus({ size, dark, label, onPress }: { size: number; dark?: boolean; label: string; onPress: () => void }) {
+  const r = size / 2, id = dark ? 'gd' : 'gl', [hi, lo, edge] = dark ? ['0.34', '0.08', 'rgba(255,255,255,0.42)'] : ['0.10', '0.24', 'rgba(43,74,140,0.28)'], tint = dark ? C.white : C.deep;
+  return (
+    <Press accessibilityLabel={label} onPress={onPress} style={[{ width: size, height: size, borderRadius: r, overflow: 'hidden' }, center]}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs><LinearGradient id={id} x1="0" y1="0" x2="0.7" y2="1"><Stop offset="0" stopColor={tint} stopOpacity={hi} /><Stop offset="1" stopColor={tint} stopOpacity={lo} /></LinearGradient></Defs>
+        <Circle cx={r} cy={r} r={r - 0.75} fill={`url(#${id})`} stroke={edge} strokeWidth={1.5} />
+      </Svg>
+      <Icon n="plus" size={size * 0.4} c={dark ? C.white : C.ink} w={1.9} />
+    </Press>
+  );
+}

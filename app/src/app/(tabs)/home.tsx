@@ -6,15 +6,15 @@ import { useLocal } from '@/lib/currency';
 import { usdParts } from '@/lib/money';
 import { refreshPrices } from '@/lib/prices';
 import { COIN_IDS } from '@/lib/coins';
-import { refresh, setCurrency, short, useStore } from '@/lib/store';
-import { Avatar, Bg, C, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
+import { refresh, setCurrency, useStore } from '@/lib/store';
+import { Avatar, Bg, C, GlassPlus, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
 import { CoinRow, Section, useTotal } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 import { Clock, useTopBar } from '@/ui/screen';
 
 export default function Home() {
   const inset = useSafeAreaInsets();
-  const top = useTopBar(C.night);
+  const top = useTopBar(C.night, IMG.hero);
   const s = useStore();
   const local = useLocal();
   const [picking, setPicking] = useState(false);
@@ -32,21 +32,18 @@ export default function Home() {
   return (
     <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
-      <ScrollView scrollEnabled={tight} onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}>
+      <ScrollView overScrollMode="never" bounces={false} scrollEnabled={tight} onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingBottom: 48, paddingHorizontal: 22 }}>
           <Bg img={IMG.hero} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Press accessibilityLabel="Account" onPress={() => router.push('/account')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Avatar name="Me" photo="me" size={44} />
-              <View style={{ flex: 1 }}>
-                <T size={17} w="m" c={C.white} numberOfLines={1}>{s.name === 'My wallet' ? s.name : `${s.name}’s account`}</T>
-                <T size={14} c={C.soft} numberOfLines={1}>{short(s.address)}</T>
-              </View>
+              <T size={20} w="m" c={C.white} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
             </Press>
             <IconBtn n="chat" label="Ask Vornex" onPress={() => router.push('/helper')} />
           </View>
           <T size={15} c={C.soft} style={{ marginTop: 18 }}>Total balance</T>
-          <T size={64} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`$${whole}.${cents}`}>${whole}<T size={64} w="m" c={C.steel}>.{cents}</T></T>
+          <T size={58} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`$${whole}.${cents}`}>${whole}<T size={58} w="m" c={C.steel}>.{cents}</T></T>
           <Press onPress={() => setPicking(true)} accessibilityLabel={`Shown in ${local.code}. Change currency`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
             <T size={17} w="m" c={C.soft}>{local.show(balance) ?? 'Test USDC'}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' }}><T size={13} w="s" c={C.white}>{local.code}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={13} c={C.white} w={2.4} /></View></View>
@@ -59,20 +56,20 @@ export default function Home() {
         </View>
 
         <View onLayout={(e) => setSheetTop(e.nativeEvent.layout.y)} style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 20 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14 }}>
+          <View style={{ flexDirection: 'row' }}>
+          <ScrollView overScrollMode="never" bounces={false} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingLeft: 12 }}>
             {s.people.map((p) => (
               <Press key={p.id} accessibilityLabel={`Send to ${p.name}`} onPress={() => router.push({ pathname: '/send', params: { person: p.id } })} style={{ width: 76, alignItems: 'center', gap: 7 }}>
                 <Avatar name={p.name} photo={p.photo} size={56} /><T size={14} w="m" numberOfLines={1}>{p.name}</T>
               </Press>
             ))}
-            <Press accessibilityLabel="Add a person" onPress={() => router.push('/person')} style={{ width: 76, alignItems: 'center', gap: 7 }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="plus" /></View><T size={14} w="m">New</T>
-            </Press>
           </ScrollView>
+          <View style={{ width: 84, alignItems: 'center', gap: 7 }}><GlassPlus size={56} label="Add a person" onPress={() => router.push('/person')} /><T size={14} w="m">Add</T></View>
+          </View>
 
           <View onLayout={(e) => setAssetsTop(e.nativeEvent.layout.y)} style={{ paddingHorizontal: 22 }}>
             <View style={{ marginTop: 10, marginBottom: 4 }}><Section title="Assets" action="Swap" strong onPress={() => router.push('/swap')} /></View>
-            <View onLayout={(e) => setListTop(e.nativeEvent.layout.y)}>{COIN_IDS.slice(0, rows).map((c) => <CoinRow key={c} c={c} h={rowHeight} />)}</View>
+            <View onLayout={(e) => setListTop(e.nativeEvent.layout.y)}>{COIN_IDS.slice(0, rows).map((c) => <CoinRow key={c} c={c} h={rowHeight} simple />)}</View>
           </View>
         </View>
       </ScrollView>

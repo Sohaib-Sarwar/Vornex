@@ -8,7 +8,7 @@ import { guard, type Guard } from '@/lib/native';
 import { quickReady } from '@/lib/quick';
 import { disableQuick, erase, lock, useStore } from '@/lib/store';
 import { Bg, Btn, C, Icon, IMG, Press, T } from '@/ui/kit';
-import { Clock, Header, useTopBar } from '@/ui/screen';
+import { Clock, Header, useFit, useTopBar } from '@/ui/screen';
 
 function Dial({ value }: { value: number }) {
   const n = 40;
@@ -25,7 +25,7 @@ function Dial({ value }: { value: number }) {
 }
 export default function Security() {
   const inset = useSafeAreaInsets();
-  const top = useTopBar(C.night);
+  const top = useTopBar(C.night, IMG.hero), fit = useFit();
   const s = useStore();
   const [chip, setChip] = useState<Guard | 'none'>('none');
   const [sure, setSure] = useState(false);
@@ -44,7 +44,7 @@ export default function Security() {
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
-      <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView {...fit} onScroll={top.onScroll} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingHorizontal: 22, paddingBottom: 48 }}>
           <Bg img={IMG.hero} />
           <Header />

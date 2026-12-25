@@ -10,7 +10,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Press accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(4,6,11,0.55)' }} />
       <View style={{ maxHeight: '82%', backgroundColor: C.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: inset.bottom + 22 }}>
+        <ScrollView overScrollMode="never" bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: inset.bottom + 22 }}>
           <T size={26} w="m" accessibilityRole="header">{title}</T>
           {children}
         </ScrollView>

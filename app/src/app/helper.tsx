@@ -66,7 +66,7 @@ export default function Helper() {
         {turns.length > 0 && <IconBtn n="reload" label="Start again" onPress={() => { if (!busy) setTurns([]); }} />}
       </View>
       <View style={{ flex: 1, backgroundColor: C.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden' }}>
-        <ScrollView ref={list} onContentSizeChange={() => list.current?.scrollToEnd()} onLayout={() => list.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+        <ScrollView overScrollMode="never" bounces={false} ref={list} onContentSizeChange={() => list.current?.scrollToEnd()} onLayout={() => list.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={[wide, { flexGrow: 1, paddingHorizontal: 22, paddingTop: 26, paddingBottom: 16, gap: 18 }]}>
           {turns.length === 0 && (
             <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -89,7 +89,7 @@ export default function Helper() {
         </ScrollView>
         <View style={[wide, { paddingBottom: typing ? 12 : inset.bottom + 14 }]}>
           {!busy && last?.next && (
-            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 12 }}>
+            <ScrollView overScrollMode="never" bounces={false} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 12 }}>
               {last.next.map((q) => <Press key={q} onPress={() => void say(q)} style={{ minHeight: 48, borderRadius: 24, borderWidth: 1.5, borderColor: C.line, justifyContent: 'center', paddingHorizontal: 18 }}><T size={16} w="m">{q}</T></Press>)}
             </ScrollView>
           )}

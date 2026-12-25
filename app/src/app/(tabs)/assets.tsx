@@ -3,25 +3,21 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COIN_IDS, COINS, NET_IDS, NETS, type Net } from '@/lib/coins';
-import { useLocal } from '@/lib/currency';
 import { usd } from '@/lib/money';
 import { refreshPrices, usePrices } from '@/lib/prices';
 import { balanceOf, refresh, useStore } from '@/lib/store';
 import { worth } from '@/lib/swap';
-import { Bg, C, Icon, IMG, NetMark, Press, T, type IconName } from '@/ui/kit';
+import { Bg, C, IconBtn, IMG, NetMark, Press, T } from '@/ui/kit';
 import { CoinRow, dollars, useTotal } from '@/ui/parts';
-import { Clock, useTopBar } from '@/ui/screen';
-
-const DO: [IconName, string, '/send' | '/receive' | '/swap' | '/prices'][] = [['up', 'Send', '/send'], ['down', 'Receive', '/receive'], ['swap', 'Swap', '/swap'], ['chart', 'Rates', '/prices']];
+import { Clock, useFit, useTopBar } from '@/ui/screen';
 
 /** Every coin on every network, richest first. */
 export default function Assets() {
   const inset = useSafeAreaInsets();
-  const top = useTopBar(C.night);
+  const top = useTopBar(C.night, IMG.hero), fit = useFit();
   const s = useStore();
   const { prices } = usePrices();
   const { total, change } = useTotal();
-  const local = useLocal();
   const [net, setNet] = useState<Net | null>(null);
   const [pulling, setPulling] = useState(false);
   const value = (c: (typeof COIN_IDS)[number]) => (prices ? worth(balanceOf(s, c), c, prices) : 0);
@@ -29,26 +25,20 @@ export default function Assets() {
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
-      <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}
+      <ScrollView {...fit} onScroll={top.onScroll} contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={pulling} tintColor={C.white} progressViewOffset={inset.top} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), refreshPrices()]); setPulling(false); }} />}>
-        <View style={{ backgroundColor: C.night, paddingTop: inset.top + 16, paddingHorizontal: 22, paddingBottom: 48 }}>
+        <View style={{ backgroundColor: C.night, paddingTop: inset.top + 12, paddingHorizontal: 22, paddingBottom: 46 }}>
           <Bg img={IMG.hero} />
-          <T size={38} w="m" c={C.white} accessibilityRole="header">Assets</T>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 4 }}>
-            <T size={18} w="m" c={C.soft}>{total === null ? '…' : usd(total)}{total !== null && local.show(total) ? `, ${local.show(total)}` : ''}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <T size={36} w="m" c={C.white} style={{ flex: 1 }} accessibilityRole="header">Assets</T>
+            <IconBtn n="chart" label="Live rates" onPress={() => router.push('/prices')} />
+            <IconBtn n="swap" label="Swap" onPress={() => router.push('/swap')} />
           </View>
-          {change !== null && <T size={15} c={C.steel}>{change < 0 ? '−' : '+'}{dollars(Math.abs(change))} today</T>}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 18 }}>
-            {DO.map(([n, title, path]) => (
-              <Press key={title} accessibilityLabel={title} onPress={() => router.push(path)} style={{ alignItems: 'center', gap: 7, minWidth: 64 }}>
-                <View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: n === 'up' ? C.white : 'rgba(255,255,255,0.15)' }}><Icon n={n} size={21} c={n === 'up' ? C.ink : C.white} /></View>
-                <T size={14} w="m" c={C.white}>{title}</T>
-              </Press>
-            ))}
-          </View>
+          <T size={54} w="m" c={C.white} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 14 }}>{total === null ? '…' : usd(total)}</T>
+          <T size={16} c={C.soft}>{change === null ? `${COIN_IDS.length} coins on ${NET_IDS.length} networks` : `${change < 0 ? '−' : '+'}${dollars(Math.abs(change))} today`}</T>
         </View>
-        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 18, paddingBottom: inset.bottom + 96 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 8 }}>
+        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 16, paddingBottom: inset.bottom + 90 }}>
+          <ScrollView overScrollMode="never" bounces={false} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 6 }}>
             {[null, ...NET_IDS].map((n) => {
               const on = n === net;
               return (
@@ -59,7 +49,7 @@ export default function Assets() {
               );
             })}
           </ScrollView>
-          <View style={{ paddingHorizontal: 22 }}>{list.map((c) => <CoinRow key={c} c={c} />)}</View>
+          <View style={{ paddingHorizontal: 22 }}>{list.map((c) => <CoinRow key={c} c={c} h={72} />)}</View>
         </View>
       </ScrollView>
       {top.bar}

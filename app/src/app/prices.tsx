@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { getJson } from '@/lib/http';
-import { priceAge, refreshPrices, usePrices } from '@/lib/prices';
+import { priceAge, usePrices } from '@/lib/prices';
 import { COIN_IDS, COINS } from '@/lib/coins';
 import { convert, IDS, isCoin, showUnit, type Unit } from '@/lib/rates';
 import { useStore } from '@/lib/store';
-import { Btn, C, CoinMark, GLASS, Icon, IconBtn, IMG, Press, T } from '@/ui/kit';
+import { C, CoinMark, GLASS, Icon, IconBtn, IMG, Press, T } from '@/ui/kit';
 import { useNow } from '@/ui/parts';
-import { Header, Page } from '@/ui/screen';
+import { Header, Page, Rise } from '@/ui/screen';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 
 /** The same coin on two networks has one price, so it is listed once. */
@@ -94,17 +94,17 @@ export default function Prices() {
   const { prices, failed } = usePrices();
   const now = useNow(15_000);
   return (
-    <Page img={IMG.hero} footer={<Btn kind="white" title="Swap" onPress={() => router.push('/swap')} />}>
-      <Header title="Live rates" right={<IconBtn n="reload" label="Refresh" onPress={() => void refreshPrices()} />} />
+    <Page img={IMG.hero}>
+      <Header title="Live rates" right={<IconBtn n="swap" label="Swap" onPress={() => router.push('/swap')} />} />
       <View style={{ marginTop: 20 }}><Converter /></View>
       <T size={15} center c={failed ? '#FFC9C2' : C.soft} style={{ marginTop: 14 }}>{prices ? `${priceAge(prices.at, now)}, ${prices.source}` : failed ? 'Offline' : 'Loading…'}</T>
-      <View style={{ marginTop: 14, borderRadius: 26, backgroundColor: C.white, paddingHorizontal: 18, paddingVertical: 6 }}>
+      <Rise>
         {LIST.map((c) => {
           const q = prices?.coins[c];
           const steady = q?.change == null || Math.abs(q.change) < 0.005;
           return (
-            <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58 }}>
-              <CoinMark c={c} size={38} />
+            <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexGrow: 1, maxHeight: 76, minHeight: 56 }}>
+              <CoinMark c={c} size={42} />
               <T size={17} w="s" style={{ flex: 1 }}>{COINS[c].symbol}</T>
               {c !== 'usdc' && c !== 'usdt' && <Spark points={lines[IDS[c]]} />}
               <View style={{ alignItems: 'flex-end', minWidth: 96 }}><T size={17} w="s">{q?.usd ? money(q.usd) : '…'}</T>
@@ -112,7 +112,7 @@ export default function Prices() {
             </View>
           );
         })}
-      </View>
+      </Rise>
     </Page>
   );
 }

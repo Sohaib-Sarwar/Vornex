@@ -12,9 +12,9 @@ import { confirmPerson } from '@/lib/quick';
 import { addressFor, balanceOf, sendOther, short, useStore, walletOf } from '@/lib/store';
 import { fromUnits, toUnits, worth } from '@/lib/swap';
 import { failure } from '@/lib/words';
-import { Avatar, Badged, Btn, C, CoinOn, GLASS, Icon, IMG, Line, NetMark, Press, T } from '@/ui/kit';
+import { Avatar, Badged, Btn, C, CoinOn, GLASS, Icon, IMG, Line, Press, T } from '@/ui/kit';
 import { Keypad } from '@/ui/keypad';
-import { Header, Page } from '@/ui/screen';
+import { Header, Page, Rise } from '@/ui/screen';
 
 /** Sends any coin: who, how much, check. Three short steps, as in Trust Wallet and MetaMask. */
 export default function Pay() {
@@ -65,23 +65,27 @@ function Steps({ c, given }: { c: Coin; given?: string }) {
 
   if (step === 'who') {
     return (
-      <Page light footer={<Btn title="Next" disabled={!to.trim()} onPress={() => pick(to)} />}>
-        <Header light title={`Send ${symbol}`} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}><NetMark n={net} size={22} /><T size={16} w="m">{N.name} network</T></View>
+      <Page img={IMG.hero}>
+        <Header />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 }}><CoinOn c={c} size={54} ring={C.night} /><View style={{ flex: 1 }}><T size={30} w="m" c={C.white}>Send {symbol}</T><T size={16} c={C.soft}>{N.name}</T></View></View>
+        <Rise>
         <TextInput value={to} onChangeText={(t) => { setTo(t); setError(undefined); }} multiline submitBehavior="submit" placeholder={`${N.name} address`} placeholderTextColor={C.grey} accessibilityLabel={`${N.name} address`} autoCapitalize="none" autoCorrect={false} maxLength={120}
-          style={{ marginTop: 12, minHeight: 84, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 16, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink, textAlignVertical: 'top' }} />
+          style={{ minHeight: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 16, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink, textAlignVertical: 'top' }} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
           <View style={{ flex: 1 }}><Btn kind="mist" title="Paste" onPress={async () => pick((await Clipboard.getStringAsync()).trim().slice(0, 120))} /></View>
           <View style={{ flex: 1 }}><Btn kind="mist" title="Scan" onPress={() => router.push('/scan')} /></View>
         </View>
         {error && <T size={16} c={C.red} style={{ marginTop: 14 }} accessibilityLiveRegion="polite">{error}</T>}
-        <View style={{ marginTop: 18 }}>
+        <View style={{ marginTop: 14 }}>
           {people.map((p) => (
-            <Press key={p.id} accessibilityLabel={p.name} onPress={() => pick(walletOf(p, c)!)} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 68 }}>
+            <Press key={p.id} accessibilityLabel={p.name} onPress={() => pick(walletOf(p, c)!)} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
               <Badged n={net} size={48}><Avatar name={p.name} photo={p.photo} /></Badged><View style={{ flex: 1 }}><T size={17} w="m">{p.name}</T><T size={14} c={C.grey}>{short(walletOf(p, c)!)}</T></View>
             </Press>
           ))}
         </View>
+        <View style={{ flex: 1, minHeight: 10 }} />
+        {!!to.trim() && <Btn title="Next" onPress={() => pick(to)} />}
+        </Rise>
       </Page>
     );
   }

@@ -10,7 +10,7 @@ for (const [k, { bg, paths }] of Object.entries(COIN)) {
 }
 const base = src.match(/fill="#0052FF" d="([^"]+)"/)[1];
 fs.writeFileSync(`${out}/base.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111 111"><circle cx="55" cy="55" r="54" fill="#fff"/><path fill="#0052FF" d="${base}"/></svg>`);
-const qr = createRequire(new URL('../app/package.json', import.meta.url))('qrcode-generator')(0, 'Q'); qr.addData('https://vornex-wallet.vercel.app'); qr.make();
+const qr = createRequire(new URL('../app/package.json', import.meta.url))('qrcode-generator')(0, 'Q'); qr.addData('https://vornexapp.vercel.app'); qr.make();
 const n = qr.getModuleCount(), eye = (r, c) => (r < 7 && (c < 7 || c >= n - 7)) || (r >= n - 7 && c < 7); let d = '';
 for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c) && !eye(r, c)) d += `M${c + 0.06} ${r + 0.5}a.44 .44 0 1 0 .88 0a.44 .44 0 1 0-.88 0`;
 const eyes = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.9" fill="none" stroke="#07090E"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".9" fill="#07090E"/>`).join('');

@@ -60,7 +60,7 @@ test('QR codes: address, payment request, money link', () => {
   assert.deepEqual(readCode(` ${ME}\n`, 84532), { kind: 'address', address: ME });
   assert.deepEqual(readCode(`ethereum:${ME}@84532`, 84532), { kind: 'address', address: ME });
   assert.deepEqual(readCode(paymentUri(USDC, 84532, ME, 12_500_000n), 84532), { kind: 'payment', token: USDC, to: ME, amount: 12_500_000n });
-  const link = `https://vornex-wallet.vercel.app/claim#${'ab'.repeat(32)}.${'cd'.repeat(32)}`;
+  const link = `https://vornexapp.vercel.app/claim#${'ab'.repeat(32)}.${'cd'.repeat(32)}`;
   assert.equal(readCode(link, 84532).kind, 'claim');
 });
 test('QR codes: wrong network, bad checksum, secrets and junk are refused', () => {

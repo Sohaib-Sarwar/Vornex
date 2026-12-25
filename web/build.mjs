@@ -1,5 +1,7 @@
 // Makes the site and its one server function in Vercel's Build Output format, plus dist/ for local use.
 import { build } from "esbuild"; import fs from "node:fs";
+// The current Android build. Later versions arrive over the air.
+const APK = "https://expo.dev/artifacts/eas/RI1_q6xO_yt0ftsmCejcx5mNRRPZ1gFQYi8BuUL82Ak.apk";
 const out = ".vercel/output", fn = `${out}/functions/api.func`;
 fs.rmSync(out, { recursive: true, force: true }); fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync(fn, { recursive: true });
@@ -14,6 +16,7 @@ fs.writeFileSync(`${out}/config.json`, JSON.stringify({
   version: 3,
   routes: [
     { src: "/(.*)", headers: { "content-security-policy": csp, "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "strict-transport-security": "max-age=63072000; includeSubDomains", "permissions-policy": "camera=(), microphone=(), geolocation=()" }, continue: true },
+    { src: "/download", status: 302, headers: { location: APK, "cache-control": "no-store" } },
     { src: "/(fonts|img|shots|film)/(.*)", headers: { "cache-control": "public, max-age=86400" }, continue: true },
     { src: "/claim/?", dest: "/claim.html" },
     { src: "/api/(.*)", dest: "/api" },

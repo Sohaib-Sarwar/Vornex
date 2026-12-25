@@ -97,6 +97,14 @@
         "projectId": "5c7d6c1f-b22d-4354-a182-08f8777e6a2b"
       }
     },
-    "owner": "transfinancial"
+    "owner": "transfinancial",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5c7d6c1f-b22d-4354-a182-08f8777e6a2b",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

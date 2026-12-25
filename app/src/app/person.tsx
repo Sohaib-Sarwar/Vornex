@@ -39,7 +39,7 @@ export default function PersonScreen() {
               <NetMark n={n} size={26} /><T size={16} w="m" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }}>{title}</T><T size={15} c={C.grey}>{copied === n ? 'Copied' : short(a)}</T><Icon n="copy" size={16} c={C.grey} />
             </Press>
           ))}
-          {!wallets.length && <T size={16} c={C.grey} style={{ paddingVertical: 12 }}>No address. Pay them by link.</T>}
+          {!wallets.length && <T size={16} c={C.grey} style={{ paddingVertical: 12 }}>No address yet. You can still send, and they claim it.</T>}
         </View>
         <View style={{ marginTop: 14 }}>{history.length ? history.slice(0, 2).map((t) => <TxRow key={t.id} t={t} />) : <T size={16} c={C.grey} style={{ paddingVertical: 14 }}>No payments yet.</T>}</View>
         <View style={{ flex: 1, minHeight: 10 }} />
@@ -84,7 +84,7 @@ export default function PersonScreen() {
         ))}
       </View>
       <TextInput value={address} onChangeText={put} multiline submitBehavior="submit" placeholder={`${NETS[net].name} address`} placeholderTextColor={C.grey} accessibilityLabel={`${NETS[net].name} address`} autoCapitalize="none" autoCorrect={false} maxLength={120} style={[input(), { marginTop: 18, height: undefined, minHeight: 60, paddingVertical: 17 }]} />
-      <T size={14} c={C.grey} style={{ marginTop: 10 }}>{nets.length > 1 ? `The same address works on ${nets.map((n) => NETS[n].name).join(', ')}.` : 'No wallet yet? Leave it empty and pay by link.'}</T>
+      <T size={14} c={C.grey} style={{ marginTop: 10 }}>{nets.length > 1 ? `The same address works on ${nets.map((n) => NETS[n].name).join(', ')}.` : 'No wallet yet? Leave it empty. They can claim a payment later.'}</T>
       <Btn kind="plain" title="Paste address" onPress={async () => put((await Clipboard.getStringAsync()).trim().slice(0, 120))} />
       {error && <T size={15} c={C.red} center accessibilityLiveRegion="polite">{error}</T>}
       <View style={{ flex: 1, minHeight: 10 }} />

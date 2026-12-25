@@ -31,7 +31,8 @@ const FACTS: [RegExp, Reply][] = [
   [/scam|\bfake\b|\bsafe\b|trust|\bhack|fraud|dhok/i, { text: 'If someone is rushing you, stop and call the person yourself. Vornex blocks addresses that imitate people you know.', next: ['Check an address'] }],
   [/\bfees?\b|\bcharges?\b|\bgas\b|cost .*send|send.* cost/i, { text: 'Sending USDC is free. Other coins pay a small fee to their own network.' }],
   [/cancel|undo|refund|wapas|(get|take|money) .*back|wrong (person|address|amount)|unclaimed/i, { text: 'You can cancel a link until it’s claimed. If nobody claims it, take the money back once it expires. Payments to a wallet can’t be undone.', go: ['See your payments', '/activity'] }],
-  [/\blinks?\b|\bclaim|no wallet/i, { text: 'Choose a person, an amount, then “By link”. They open the link and claim it. They don’t need a wallet first.', go: ['Send by link', '/send'] }],
+  [/\blinks?\b|\bclaim|no wallet/i, { text: 'If they have no wallet, choose “No wallet yet”. You get a private link, and they claim the money with it. Share it only with them.', go: ['Open Send', '/send'] }],
+  [/\bhow\b.*\b(send|pay)\b/i, { text: 'Choose a person, type the amount and approve. It goes over the blockchain, straight to their wallet.', go: ['Open Send', '/send'] }],
   [/\b(swap|exchange|buy|sell|invest)/i, { text: 'You can swap one coin for another at the live price. I can’t tell you what to buy.', go: ['Open Swap', '/swap'] }],
   [/\breceive\b|my (address|qr)|get paid|\bqr\b|deposit/i, { text: 'Choose the coin, then show your code or share your address.', go: ['Show my code', '/receive'] }],
   [/\bscan/i, { text: 'Point the camera at a wallet, payment or contract code.', go: ['Open the scanner', '/scan'] }],
@@ -192,7 +193,7 @@ export async function answer(text: string, me: About, ask?: Ask, before: { me: s
   if (fixed) return fixed;
   if (ask) {
     try { return { text: (await ask({ text: text.slice(0, 300), before: before.slice(-3) })).text, ai: true }; } catch { /* fall through to the fixed reply */ }
-    return { text: 'I can’t reach the AI right now. I can still do these:', next: ['What’s my balance?', 'Dollar rate', 'How do links work?'] };
+    return { text: 'I can’t reach the AI right now. I can still do these:', next: ['What’s my balance?', 'Dollar rate', 'How do I send money?'] };
   }
-  return { text: 'I can help with payments, balances, rates, links and scams.', next: ['What’s my balance?', 'Dollar rate', 'How do links work?'] };
+  return { text: 'I can help with payments, balances, rates and scams.', next: ['What’s my balance?', 'Dollar rate', 'How do I send money?'] };
 }

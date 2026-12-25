@@ -31,7 +31,7 @@ export function useNow(every = 30_000) {
 }
 
 export const STATUS: Record<Tx['status'], string> = {
-  pending: 'Sending', complete: 'Sent', failed: 'Failed', waiting: 'Sent by link', claimed: 'Sent by link', cancelled: 'Cancelled', returned: 'Returned',
+  pending: 'Sending', complete: 'Sent', failed: 'Failed', waiting: 'Not claimed yet', claimed: 'Claimed', cancelled: 'Cancelled', returned: 'Returned',
 };
 export const statusText = (t: Tx) => (t.kind === 'in' ? 'Received' : t.kind === 'swap' && t.status !== 'failed' ? (t.status === 'pending' ? 'Swapping' : 'Swapped') : STATUS[t.status]);
 

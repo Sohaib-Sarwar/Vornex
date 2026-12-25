@@ -5,7 +5,7 @@ S = ['-s', os.environ['PHONE']] if os.environ.get('PHONE') else []
 adb = lambda *a: subprocess.run(['adb', *S, *a], capture_output=True).stdout.decode('utf8', 'replace')
 FLOWS = {
   'home': [('', 3.4), ('Assets', 2.0), ('One day', 1.3), ('Seven days', 1.6)],
-  'send': [('', .8), ('Send to Mom', 1.4), ('5', .3), ('0', 1.0), ('Review', 1.5), ('By link', 1.1), ('Send by link', 3.6), ('Act out a claim', 3.2)],
+  'send': [('', .8), ('Send to Mom', 1.4), ('5', .3), ('0', 1.0), ('Review', 1.5), ('Send $50.00', 3.6)],
   'scam': [('', .5), ('Account', 1.4), ('Security', 1.6), ('Test the scam block', 4.5)],
   'receive': [('', .6), ('Receive', 1.8), ('USDT', 3.2)],
   'swap': [('', .6), ('Swap', 1.6), ('1', .25), ('0', .25), ('0', 1.6), ('Swap', 3.0)],

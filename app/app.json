@@ -86,7 +86,7 @@
     "experiments": {
       "typedRoutes": true
     },
-    "description": "Send test USDC home with just a link.",
+    "description": "Send money home on the blockchain. Secure, with low fees.",
     "extra": {
       "router": {
         "asyncRoutes": {

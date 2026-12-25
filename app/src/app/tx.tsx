@@ -35,7 +35,7 @@ export default function Transaction() {
   const hash = t.endHash ?? t.hash, swap = t.kind === 'swap', open = t.kind === 'link' && t.status === 'waiting', over = open && (t.expiresAt ?? 0) < now;
   const net = NETS[netOf(t)], them = t.other ?? t.address, me = t.coin && net.family !== 'evm' ? others[net.family] : mine;
   const track = () => (hash && netOf(t) !== 'base' ? void Linking.openURL(net.tx(hash)) : router.push({ pathname: '/track', params: hash ? { hash } : {} }));
-  const title = swap ? (t.status === 'failed' ? 'Swap failed' : t.status === 'pending' ? 'Swapping' : 'You got') : t.kind === 'in' ? `${t.name} sent you` : open ? (fresh ? `Ready for ${t.name}` : `Sent to ${t.name} by link`) : t.status === 'claimed' ? `${t.name} got it` : t.status === 'complete' ? `Sent to ${t.name}` : t.status === 'pending' ? `Sending to ${t.name}` : `${statusText(t)}, to ${t.name}`;
+  const title = swap ? (t.status === 'failed' ? 'Swap failed' : t.status === 'pending' ? 'Swapping' : 'You got') : t.kind === 'in' ? `${t.name} sent you` : open ? (fresh ? `Ready for ${t.name}` : `Waiting for ${t.name}`) : t.status === 'claimed' ? `${t.name} got it` : t.status === 'complete' ? `Sent to ${t.name}` : t.status === 'pending' ? `Sending to ${t.name}` : `${statusText(t)}, to ${t.name}`;
   const kind = COINS[t.coin ?? 'usdc'].kind, self = { name: 'You', photo: 'me', at: me }, theirs = { name: t.name, photo: personById(t.personId)?.photo, at: them };
   const fee = swap ? '0.3%' : t.coin && t.kind !== 'in' ? `Paid in ${COINS[t.coin === 'usdt' ? 'trx' : t.coin].symbol}` : null;
   const sides = t.kind === 'in' ? [theirs, self] : [self, theirs];
@@ -57,7 +57,7 @@ export default function Transaction() {
                 {i === 1 && <Icon n="next" size={16} c={C.grey} w={2.2} />}
                 <View accessible accessibilityLabel={`${i ? 'To' : 'From'} ${x.name}${x.at ? `, ${short(x.at)}` : ''}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 22, backgroundColor: C.mist, padding: 11 }}>
                   <Avatar name={x.name} photo={x.photo} size={38} />
-                  <View style={{ flex: 1 }}><T size={15} w="s" numberOfLines={1}>{x.name}</T><T size={12} c={C.grey} numberOfLines={1} adjustsFontSizeToFit>{x.at ? short(x.at) : 'By link'}</T></View>
+                  <View style={{ flex: 1 }}><T size={15} w="s" numberOfLines={1}>{x.name}</T><T size={12} c={C.grey} numberOfLines={1} adjustsFontSizeToFit>{x.at ? short(x.at) : 'No wallet yet'}</T></View>
                 </View>
               </Fragment>
             ))}

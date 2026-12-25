@@ -84,7 +84,7 @@ export default function Send() {
             </View>
             {error && <T size={15} c={C.red} style={{ marginTop: 10 }} accessibilityLiveRegion="polite">{error}</T>}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-              {([['scan', 'Scan', () => { setOpen(false); router.replace('/scan'); }], ['link', 'By link', () => { setWho({ link: true }); setOpen(false); }]] as const).map(([n, title, go]) => (
+              {([['scan', 'Scan', () => { setOpen(false); router.replace('/scan'); }], ['link', 'No wallet yet', () => { setWho({ link: true }); setOpen(false); }]] as const).map(([n, title, go]) => (
                 <Press key={n} onPress={go} accessibilityLabel={title} style={{ flex: 1, height: 56, borderRadius: 28, backgroundColor: C.mist, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}><Icon n={n} size={20} /><T size={16} w="m">{title}</T></Press>
               ))}
             </View>

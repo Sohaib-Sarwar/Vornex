@@ -88,7 +88,7 @@ export async function relay(request: Request, env: Env): Promise<Response> {
 const RULES = `You are the help assistant inside Vornex, a self-custody wallet app for Android. It runs on public test networks, so its coins have no real value.
 Facts about Vornex:
 - Coins: USDC and ETH on Base, ETH on Ethereum, BNB, USDT and TRX on Tron, SOL, and Bitcoin.
-- "Send by link": the sender picks an amount and shares a link; the other person opens it and claims the USDC. The sender can cancel until it is claimed, and can take the money back after it expires. A payment sent straight to an address cannot be undone.
+- Send: choose a saved person, an address or a QR code, type the amount and approve. The payment goes over the blockchain straight to that wallet and cannot be undone. For a person with no wallet, the sender chooses "No wallet yet" and shares a private link; that person claims the USDC with it, and the sender can cancel until then, or take the money back after it expires.
 - Sending USDC on Base is free. Other coins pay their own network's fee.
 - Receive: pick a coin, then show its QR code or share the address. The scanner is the middle button of the bottom bar.
 - Swap changes one coin for another at the live price, with a 0.3% pool fee.
@@ -119,10 +119,25 @@ export async function assist(request: Request, env: Env): Promise<Response> {
   return answer ? json({ text: answer }) : json({ error: "AI_BUSY" }, 502);
 }
 
+/** Public exchange rates for the converter on the website. Kept for ten minutes, so visitors never reach the source themselves. */
+const SHOWN = ["PKR", "INR", "BDT", "AED", "SAR", "GBP", "EUR"];
+let rates: { at: number; body: { at: number; rates: Record<string, number> } } | null = null;
+export async function convert(): Promise<Response> {
+  if (!rates || Date.now() - rates.at > 600_000) {
+    const res = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=USDC", { signal: AbortSignal.timeout(8000) }).catch(() => null);
+    const all = res?.ok ? ((await res.json().catch(() => null)) as { data?: { rates?: Record<string, string> } } | null)?.data?.rates : null;
+    const found = Object.fromEntries(SHOWN.map((c) => [c, Number(all?.[c])]).filter(([, n]) => (n as number) > 0 && Number.isFinite(n)));
+    if (found.PKR) rates = { at: Date.now(), body: { at: Date.now(), rates: found } };
+    else if (!rates || Date.now() - rates.at > 86_400_000) return json({ error: "NO_RATE" }, 502);
+  }
+  return json(rates.body);
+}
+
 export async function handle(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (request.method === "OPTIONS") return json({});
   if (path === "/api/status" && request.method === "GET") return status(env);
+  if (path === "/api/rates" && request.method === "GET") return convert();
   if (path === "/api/relay" && request.method === "POST") return relay(request, env);
   if (path === "/api/assist" && request.method === "POST") return assist(request, env);
   return json({ error: "NOT_FOUND" }, 404);

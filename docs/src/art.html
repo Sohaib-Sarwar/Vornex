@@ -1,14 +1,14 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Geist;font-weight:500;src:url(/fonts/500.woff2)}@font-face{font-family:Geist;font-weight:400;src:url(/fonts/400.woff2)}
 *{box-sizing:border-box;margin:0}body{font-family:Geist;color:#fff;background:transparent}
-.phone{background:#000;padding:var(--b,9px);box-shadow:0 0 0 2px #565a63,0 0 0 3.500px #0d0f13,0 50px 90px rgba(0,0,0,.6);border-radius:58px;position:relative}.phone img{display:block;width:100%;border-radius:49px}.phone:after{content:"";position:absolute;top:calc(var(--b,9px) + 9px);left:50%;width:29%;aspect-ratio:3.700;margin-left:-14.500%;border-radius:40px;background:#000}
+.phone{container-type:inline-size;position:relative}.phone>div{position:relative;border-radius:14.400cqw;padding:2.700cqw;background:#05060a;box-shadow:inset 0 0 0 .7cqw #6b7280,0 12cqw 30cqw -6cqw rgba(0,0,0,.8)}.phone img{display:block;width:100%;border-radius:11.800cqw}.phone>div:after{content:"";position:absolute;top:5.300cqw;left:50%;width:27cqw;height:7.800cqw;margin-left:-13.500cqw;border-radius:4cqw;background:#000}
+@font-face{font-family:Geist;font-weight:800;src:url(/fonts/800.woff2)}
 #phones{position:relative;width:1180px;height:900px;perspective:2600px}#phones .phone{position:absolute;width:350px}
 #phones .a{left:70px;top:95px;transform:rotateY(26deg) rotateZ(-3deg)}#phones .c{right:70px;top:95px;transform:rotateY(-26deg) rotateZ(3deg)}#phones .b{left:397px;top:20px;width:386px;z-index:2}
 .cover{position:relative;width:1920px;height:1080px;overflow:hidden;background:#03050a}
-/* the edge of a planet, lit from behind */
-.sky{position:absolute;inset:0;background:radial-gradient(50% 46% at var(--gx) var(--gy),rgba(120,163,245,.75) 0,rgba(58,100,190,.55) 26%,rgba(24,46,100,.4) 52%,transparent 78%)}
-.stars{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.5px) 0 0/24px 24px;mask:radial-gradient(56% 50% at var(--gx) var(--gy),#000,transparent 80%)}
-.planet{position:absolute;left:var(--px);top:var(--py);width:var(--pd);height:var(--pd);border-radius:50%;background:radial-gradient(circle at 50% 0,#17315f 0,#0a1530 9%,#04070f 22%);box-shadow:0 -3px 0 #e8f0ff,0 -10px 34px #a9c6ff,0 -30px 120px rgba(111,156,245,.95),0 -90px 260px rgba(66,112,214,.7),inset 0 26px 90px rgba(140,180,255,.55)}
+.world{position:absolute;left:50%;bottom:-40px;width:2500px;transform:translateX(-50%)}.beam{position:absolute;top:-260px;left:320px;width:260px;height:1100px;transform:rotate(38deg);filter:blur(56px);background:linear-gradient(180deg,rgba(225,236,255,.6),rgba(130,160,220,.16) 60%,transparent)}.beam.b{left:1690px;top:-120px;opacity:.7}
+.big{font-weight:800!important;font-size:268px;line-height:.82!important}.big span{background:linear-gradient(90deg,#dbe6fb,#7f9fdb);-webkit-background-clip:text;color:transparent}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,13,.96) 0,rgba(6,8,13,.86) 34%,transparent 62%)}.tall .shade{display:none}.tall .world{bottom:-60px;width:2300px}.tall .beam{left:120px}.tall .beam.b{left:1080px}
 h1{position:absolute;font-weight:500;letter-spacing:-.05em;line-height:.98}.cover p{position:absolute;color:#d3dbe8;letter-spacing:-.01em}
 .brand{position:absolute;display:flex;gap:18px;align-items:center;font-size:38px;font-weight:500;letter-spacing:-.02em}.brand svg{width:54px}
 .coin{position:absolute;width:var(--s);height:var(--s);border-radius:50%;box-shadow:0 20px 44px rgba(0,0,0,.5)}
@@ -17,12 +17,11 @@ h1{position:absolute;font-weight:500;letter-spacing:-.05em;line-height:.98}.cove
 </style></head><body><script>
 const kind=new URLSearchParams(location.search).get('k'),q=new URLSearchParams(location.search);
 const mark='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>';
-const ph=(n,c='')=>`<div class="phone ${c}"><img src="/shots/${n}.webp"></div>`;
+const ph=(n,c='')=>`<div class="phone ${c}"><div><img src="/shots/${n}.webp"></div></div>`;
 if(kind==='phones')document.body.innerHTML=`<div id="phones">${ph('assets','a')}${ph('home','b')}${ph('code','c')}</div>`;
-else{const tall=kind==='page',v=tall?'--gx:50%;--gy:63%;--px:-880px;--py:1130px;--pd:3000px':'--gx:72%;--gy:66%;--px:-300px;--py:760px;--pd:3300px';
-const coin=(n,x,y,s,far)=>`<img class="coin ${far?'far':''}" style="--s:${s}px;left:${x}px;top:${y}px" src="/img/marks/${n}.svg">`;
-const C=tall?[['btc',118,950,128],['eth',1004,880,150],['usdc',152,1300,152],['sol',1016,1240,104],['bnb',230,770,62,1],['trx',950,716,58,1],['usdt',1060,1500,86]]:[['btc',1000,330,104],['eth',1660,250,122],['usdc',1016,690,124],['sol',1704,600,88],['bnb',1130,176,54,1],['trx',1580,130,50,1],['usdt',1664,846,74]];
-document.body.innerHTML=`<div class="cover ${tall?'tall':''}" style="${v}"><div class="sky"></div><div class="stars"></div><div class="planet"></div>${C.filter(c=>c[4]).map(c=>coin(...c)).join('')}
-<div class="phone" style="position:absolute;--b:${tall?13:10}px;width:${tall?560:416}px;left:${tall?340:1190}px;top:${tall?770:120}px;border-radius:${tall?86:64}px"><img style="border-radius:${tall?74:55}px" src="/shots/home.webp"></div>${C.filter(c=>!c[4]).map(c=>coin(...c)).join('')}
-${tall||q.has('bare')?'':`<div class="brand" style="left:120px;top:96px">${mark}Vornex</div><h1 style="left:116px;top:372px;font-size:128px">Send money<br>home with a<br>single link</h1><p style="left:124px;top:792px;font-size:35px">Eight digital assets. Six networks. One wallet.</p>`}</div>`}
+else{const tall=kind==='page',bare=q.has('bare');
+document.body.innerHTML=`<div class="cover ${tall?'tall':''}"><i class="beam"></i><i class="beam b"></i><img class="world" src="/img/globe.webp"><i class="shade"></i>
+${tall?`<h1 class="big" style="left:0;right:0;top:120px;text-align:center;font-size:196px;white-space:nowrap">SEND <span>HOME</span></h1><p style="left:0;right:0;top:300px;text-align:center;font-size:40px">On the blockchain. Secure, with low fees.</p>`:''}
+${tall||bare?'':`<div class="brand" style="left:110px;top:90px">${mark}Vornex</div><h1 class="big" style="left:100px;top:300px">SEND<br><span>HOME</span></h1><p style="left:110px;top:752px;font-size:40px">On the blockchain. Secure, with low fees.</p>`}
+<div class="phone" style="position:absolute;width:${tall?600:432}px;left:${tall?320:1270}px;top:${tall?410:76}px"><div><img src="/shots/home.webp"></div></div></div>`}
 </script></body></html>

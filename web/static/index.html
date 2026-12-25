@@ -2,94 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vornex: send money home with just a link</title>
-<meta name="description" content="A self-custody Android wallet for remittances. Send money by link, address or QR code.">
-<meta name="theme-color" content="#06080d">
-<meta property="og:title" content="Vornex"><meta property="og:description" content="Send money home with just a link."><meta property="og:image" content="https://vornex-wallet.vercel.app/img/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<title>Vornex: send money home on the blockchain</title>
+<meta name="description" content="An Android wallet that sends money home on the blockchain, straight to your family’s wallet. Secure, with low fees.">
+<meta name="theme-color" content="#07090f">
+<meta property="og:title" content="Vornex"><meta property="og:description" content="Send money home on the blockchain. Secure, with low fees."><meta property="og:image" content="https://vornex-wallet.vercel.app/img/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon.webp"><link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="preload" href="/fonts/500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css">
+<link rel="preload" href="/fonts/800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css"><script type="module" src="/home.js"></script>
 </head>
 <body>
-<header class="hero">
-  <nav aria-label="Main">
-    <a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg><span>Vornex</span></a>
-    <div class="links"><a class="fill" href="#features"><span>Features</span></a><a class="fill" href="#security"><span>Security</span></a><a class="fill" href="#architecture"><span>Architecture</span></a><a class="fill" href="#demo"><span>Demo</span></a></div>
-    <div class="tools"><a class="round fill" href="https://github.com/Sohaib-Sarwar/Vornex" aria-label="Source code on GitHub"><span><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.500A10.500 10.500 0 0 0 8.680 21.960c.525.100.717-.228.717-.506 0-.250-.010-1.079-.015-1.957-2.921.635-3.538-1.240-3.538-1.240-.478-1.214-1.166-1.537-1.166-1.537-.953-.652.072-.638.072-.638 1.055.074 1.610 1.083 1.610 1.083.937 1.606 2.459 1.142 3.058.873.095-.679.367-1.142.667-1.405-2.332-.265-4.784-1.166-4.784-5.190 0-1.146.410-2.083 1.081-2.817-.108-.266-.468-1.333.103-2.779 0 0 .882-.282 2.888 1.076a10.060 10.060 0 0 1 5.258 0c2.005-1.358 2.885-1.076 2.885-1.076.572 1.446.212 2.513.104 2.779.673.734 1.080 1.671 1.080 2.817 0 4.034-2.456 4.922-4.795 5.182.377.324.713.965.713 1.945 0 1.405-.013 2.538-.013 2.883 0 .281.190.610.722.506A10.500 10.500 0 0 0 12 1.500Z"/></svg></span></a><a class="btn fill" href="/download" aria-label="Download for Android"><span>Download</span></a></div>
-  </nav>
-  <div class="first">
-  <div class="pitch">
-    <h1>Send money home <span>with just a link</span></h1>
-    <p>Eight coins on six networks. Your keys stay on your phone.</p>
-    <div class="row"><a class="btn fill" id="get" href="/download"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg>Download for Android</span></a><a class="btn glass fill" href="#demo" aria-label="View demonstration"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg><b>View demonstration</b></span></a></div>
-  </div>
-  <div class="stage"><div class="phones" aria-hidden="true">
-    <div class="phone"><img src="/shots/assets.webp" alt="" width="540" height="1210"></div>
-    <div class="phone"><img src="/shots/home.webp" alt="" width="540" height="1210"></div>
-    <div class="phone"><img src="/shots/code.webp" alt="" width="540" height="1210"></div>
-  </div></div>
-  </div>
-  <div class="tape"><ul aria-label="Supported assets and networks"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul><ul aria-hidden="true"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul><ul aria-hidden="true"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul></div>
-</header>
+<header class="bar"><nav aria-label="Main">
+  <a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>Vornex</a>
+  <div class="menu" id="menu"><a class="on" href="/">Home</a><a href="#wallet">Wallet</a><a href="#security">Security</a><a href="#architecture">Architecture</a><a href="#demo">Demo</a></div>
+  <div class="end"><a class="code" href="https://github.com/Sohaib-Sarwar/Vornex">Source code</a><a class="btn small" href="/download"><span>Download</span></a><button class="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button></div>
+</nav></header>
 <main>
-<section class="sheet"><div class="wrap">
-  <h2>How it works</h2>
-  <ol class="how">
-    <li><div><h3>Select a recipient</h3><p>Name, address or QR.</p></div><div class="phone"><img src="/shots/people.webp" alt="The list of saved people" width="540" height="1210" loading="lazy"></div></li>
-    <li><div><h3>Share the link</h3><p>A contract holds the money.</p></div><div class="phone"><img src="/shots/link.webp" alt="A 50 dollar payment, ready for Mom" width="540" height="1210" loading="lazy"></div></li>
-    <li><div><h3>They claim it</h3><p>Or it returns to you.</p></div><div class="phone"><img src="/shots/claimed.webp" alt="The receipt after Mom got the money" width="540" height="1210" loading="lazy"></div></li>
-  </ol>
-  <div class="cost">
-    <div><b>6.36%</b><span>Average cost of sending $200</span></div>
-    <div><b>$41.6 billion</b><span>Sent home to Pakistan in fiscal year 2026</span></div>
-    <div><b>0%</b><span>Vornex’s fee on test payments</span></div>
+<section class="hero">
+  <div class="say">
+    <h1>SEND <span>HOME</span></h1>
+    <p class="sub">On the blockchain. Secure, with low fees.</p>
   </div>
+  <div class="world"><canvas id="globe" aria-hidden="true"></canvas></div>
+  <div class="cards"><aside class="left"><p>Sending $200 costs, on average</p><b><s>$12.72</s></b><p>Vornex service fee</p><strong>$0</strong><small>Average: World Bank, Issue 54</small></aside>
+  <form class="card right" action="/download">
+    <label for="send">You send</label><div class="amt"><input id="send" inputmode="decimal" autocomplete="off" value="200"><span class="cur"><img src="/img/marks/usdc.svg" alt="" width="22" height="22">USDC</span></div>
+    <label for="money"><span>Worth </span>at home</label><div class="amt"><output id="get" for="send money">…</output><select id="money" aria-label="Currency at home"><option>PKR<option>INR<option>BDT<option>AED<option>SAR<option>GBP<option>EUR</select></div>
+    <p class="rate"><span id="rate">Loading the rate</span><em>Live rate</em></p>
+    <button class="btn"><span>Get the app</span></button>
+  </form></div>
+  <div class="nets"><p>Works on six networks</p><ul><li><img src="/img/marks/base.svg" alt="" width="26" height="26">Base</li><li><img src="/img/marks/eth.svg" alt="" width="26" height="26">Ethereum</li><li><img src="/img/marks/btc.svg" alt="" width="26" height="26">Bitcoin</li><li><img src="/img/marks/sol.svg" alt="" width="26" height="26">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="26" height="26">Tron</li><li><img src="/img/marks/bnb.svg" alt="" width="26" height="26">BNB Chain</li></ul></div>
+</section>
+<section class="wallet" id="wallet"><div class="wrap">
+  <h2>Your whole wallet, in one hand</h2>
+  <div class="tabs" role="group" aria-label="Choose a screen"><button>Assets</button><button aria-pressed="true">Home</button><button>Receive</button></div>
+  <ul>
+    <li><div class="phone"><div class="scr"><img src="/shots/assets.webp" alt="Assets with a seven day chart" width="540" height="1210" loading="lazy"><i></i></div></div><h3>Know where you stand</h3><p>Every gain and loss at live prices.</p></li>
+    <li><div class="phone"><div class="scr"><img src="/shots/home.webp" alt="The home screen: balance, family and assets" width="540" height="1210" loading="lazy"><i></i></div></div><h3>Pay the people you love</h3><p>Tap a face, type an amount, approve.</p></li>
+    <li><div class="phone"><div class="scr"><img src="/shots/code.webp" alt="A QR code for receiving USDT on Tron" width="540" height="1210" loading="lazy"><i></i></div></div><h3>Get paid the right way</h3><p>The correct code for every network.</p></li>
+  </ul>
 </div></section>
-<section class="more" id="features"><div class="wrap">
-  <h2>Every asset. One wallet.</h2>
-  <div class="grid">
-    <article class="full steel">
-      <div><h3>Ask Vornex AI</h3><p>Just say it. It prepares, you approve.</p>
-      <ul class="asks" aria-label="Example questions"><li>Send 5,000 rupees to Hira</li><li>How much did I send this week?</li><li>Is this address safe?</li></ul></div>
-      <div class="phone"><img src="/shots/ask.webp" alt="The Ask Vornex assistant" width="540" height="1210" loading="lazy"></div>
-    </article>
-    <article class="wide steel"><div><h3>Portfolio performance</h3><p>Every gain and loss, live.</p></div><div class="phone"><img src="/shots/assets.webp" alt="Assets with a seven day chart and gains for every coin" width="540" height="1210" loading="lazy"></div></article>
-    <article class="paper"><div><h3>The right network, every time</h3><p>Pick a coin. Show the code.</p></div><div class="phone"><img src="/shots/code.webp" alt="A QR code for receiving USDT on Tron" width="540" height="1210" loading="lazy"></div></article>
-    <article class="paper"><div><h3>Swap at live market prices</h3><p>See the minimum first.</p></div><div class="phone"><img src="/shots/swap.webp" alt="Swapping 100 USDC for Ether" width="540" height="1210" loading="lazy"></div></article>
-    <article class="wide black"><div><h3>Dark mode and privacy</h3><p>True black. Hidden balances.</p></div><div class="phone"><img src="/shots/dark.webp" alt="The home screen in dark mode" width="540" height="1210" loading="lazy"></div></article>
-  </div>
+<section class="stop" id="security"><div class="wrap">
+  <div><h2>Only you can move your money</h2><p class="lead">Scammers copy the start and end of a saved address and hope you skip the middle. Vornex checks every character, and stops the payment before it leaves.</p>
+    <p class="fact"><b>270 million</b> copycat attempts in two years<small>USENIX Security 2025</small></p></div>
+  <div class="phone"><div class="scr"><img src="/shots/stopped.webp" alt="Vornex stopping a payment: this isn’t Mom. The saved address and the fake one, with every difference marked." width="540" height="1210" loading="lazy"><i></i></div></div>
 </div></section>
-<section class="safe" id="security"><div class="wrap">
-  <div>
-    <h2>Fake addresses stop here</h2>
-    <p class="lead">Vornex checks every character.</p>
-  </div>
-  <div class="phone"><img src="/shots/stopped.webp" alt="Vornex blocking a fake copy of a saved address" width="540" height="1210" loading="lazy"></div>
+<section class="safe"><div class="wrap">
+  <svg class="rings" viewBox="0 0 520 520" aria-hidden="true"><defs><radialGradient id="rg"><stop offset="0" stop-color="#dfe9ff" stop-opacity=".95"/><stop offset=".22" stop-color="#8fadE6" stop-opacity=".5"/><stop offset="1" stop-color="#2b4a8c" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="260" cy="260" r="250" fill="url(#rg)" opacity=".42"/>
+    <g fill="none" stroke="#c3d3f2"><g class="r1"><circle cx="260" cy="260" r="236" stroke-width="1.5" stroke-dasharray="2 13" stroke-linecap="round"/></g><g class="r2"><circle cx="260" cy="260" r="176" stroke-width="1.500" opacity=".6"/><path d="M108 172a176 176 0 0 1 152-88" stroke-width="4" stroke-linecap="round"/></g><g class="r3"><circle cx="260" cy="260" r="118" stroke-width="1.500" opacity=".6"/><path d="M362 319a118 118 0 0 1-102 59" stroke-width="4" stroke-linecap="round"/></g></g>
+    <circle cx="260" cy="260" r="66" fill="#fff"/><g fill="none" stroke="#07090e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="241" cy="260" r="16"/><path d="M257 260h40M285 260v14"/></g></svg>
+  <div><h2>Two locks on your key</h2><dl><dt>Your PIN</dt><dd>Every guess is slow on purpose.</dd><dt>Your phone’s security chip</dt><dd>A stolen copy is useless on any other phone.</dd><dt>AES-256 encryption</dt><dd>Seals your recovery words until both locks agree.</dd></dl></div>
 </div></section>
-<section class="key"><div class="wrap">
-  <h2>Two locks. One owner.</h2>
-  <ol>
-    <li><h3>Your PIN</h3><p>Strengthened with scrypt.</p></li>
-    <li><h3>Your phone’s security chip</h3><p>Knox Vault on Galaxy S24 Ultra.</p></li>
-    <li><h3>AES-256-GCM</h3><p>Locks it. Detects tampering.</p></li>
-  </ol>
+<section class="ask"><div class="wrap">
+  <div><h2><span>Say it.</span> <span>Check it.</span> <span>Send it.</span></h2><p class="lead">Tell Vornex AI what you want in English or Roman Urdu. It prepares the payment, and only you can approve it.</p></div>
+  <div class="phone"><div class="scr"><img src="/shots/ask.webp" alt="The assistant drafting a payment to Hira" width="540" height="1210" loading="lazy"><i></i></div></div><div class="phone"><div class="scr"><img src="/shots/swap.webp" alt="Swapping 100 USDC for Ether" width="540" height="1210" loading="lazy"><i></i></div></div>
 </div></section>
 <section class="built" id="architecture"><div class="wrap">
-  <h2>Built around your key</h2>
-  <a href="/img/architecture.webp" aria-label="Open the architecture diagram"><picture><source media="(max-width:860px)" srcset="/img/architecture-tall.webp" width="1100" height="1650"><img src="/img/architecture.webp" alt="Architecture: the key stays in an encrypted vault on the phone. The server only pays the network fee. A smart contract holds the money until the recipient claims it." width="2200" height="1516" loading="lazy"></picture></a>
+  <h2>Four stops. No bank.</h2>
+  <ol><li><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.500h10A1.500 1.500 0 0 1 18.500 4v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500ZM10.500 18.500h3"/></svg></span><h3>Your phone</h3><p>Holds the key and signs</p></li><li><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500h16v6H4zM4 13.500h16v6H4zM7.500 7.500h.01M7.500 16.500h.01"/></svg></span><h3>Our server</h3><p>Pays the network fee</p></li><li><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 8.500h6v7h-6zM14.500 8.500h6v7h-6zM9.500 12h5"/></svg></span><h3>Blockchain</h3><p>Checks and records it</p></li><li><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.500 6.500l11-3v3M16 13h1.500"/></svg></span><h3>Their wallet</h3><p>Gets the money</p></li></ol>
+  <a class="more" href="/img/architecture.webp">See the full architecture</a>
 </div></section>
 <section class="film" id="demo"><div class="wrap">
-  <h2>Demonstration</h2>
+  <h2>See it work</h2>
   <video controls preload="none" playsinline poster="/img/cover.jpg"><source src="/film/vornex.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/film/vornex.vtt"></video>
 </div></section>
-<section class="get"><div class="wrap">
-  <div><h2>Get Vornex</h2><p class="lead">For Android.</p>
-  <div class="row"><a class="btn fill" href="/download"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg>Download for Android</span></a></div></div>
-  <img class="qr" src="/img/marks/qr.svg" alt="QR code for this page" width="220" height="220" loading="lazy">
-</div></section>
+<section class="faq" id="questions"><div class="wrap"><h2>Fair questions</h2><div><details><summary>Who holds my money?</summary><p>You do. It sits at your own address on the blockchain, and only the key on your phone can move it. We have no copy of that key.</p></details><details><summary>What if I lose my phone?</summary><p>Your 12 recovery words bring the wallet back on a new phone. Write them on paper and show them to no one. Without them, nobody can recover the wallet, including us.</p></details><details><summary>What does it cost?</summary><p>Vornex adds no fee of its own. Each blockchain charges a small network fee, and turning digital dollars into cash is a separate service with its own price.</p></details><details><summary>Can I use real money today?</summary><p>Not yet. This version runs on public test networks, so you can try every feature without risking anything. It has not had an outside security audit.</p></details><details><summary>Why does Android ask before installing it?</summary><p>Android asks this for every app that comes from outside the Play Store. Download Vornex only from this page or from our GitHub.</p></details></div></div></section>
+<section class="get"><div class="wrap"><div><h2>Bring your money home</h2><p class="lead">Free for Android.</p><div class="row"><a class="btn" href="/download"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg>Download<b> for Android</b></span></a><a class="btn glass" href="https://github.com/Sohaib-Sarwar/Vornex"><span><svg class="gh" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.500A10.500 10.500 0 0 0 8.680 21.960c.525.100.717-.228.717-.506 0-.250-.010-1.079-.015-1.957-2.921.635-3.538-1.240-3.538-1.240-.478-1.214-1.166-1.537-1.166-1.537-.953-.652.072-.638.072-.638 1.055.074 1.610 1.083 1.610 1.083.937 1.606 2.459 1.142 3.058.873.095-.679.367-1.142.667-1.405-2.332-.265-4.784-1.166-4.784-5.190 0-1.146.410-2.083 1.081-2.817-.108-.266-.468-1.333.103-2.779 0 0 .882-.282 2.888 1.076a10.060 10.060 0 0 1 5.258 0c2.005-1.358 2.885-1.076 2.885-1.076.572 1.446.212 2.513.104 2.779.673.734 1.080 1.671 1.080 2.817 0 4.034-2.456 4.922-4.795 5.182.377.324.713.965.713 1.945 0 1.405-.013 2.538-.013 2.883 0 .281.190.610.722.506A10.500 10.500 0 0 0 12 1.500Z"/></svg>Read the code</span></a></div></div><img src="/img/marks/qr.svg" alt="QR code for vornex-wallet.vercel.app" width="190" height="190" loading="lazy"></div></section>
 </main>
-<footer><div class="wrap">
-  <a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg><span>Vornex</span></a>
-  <div class="tools"><a class="round fill" href="/download" aria-label="Download for Android"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg></span></a><a class="round fill" href="#demo" aria-label="Product demonstration"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></span></a><a class="round fill" href="https://github.com/Sohaib-Sarwar/Vornex" aria-label="Source code on GitHub"><span><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.500A10.500 10.500 0 0 0 8.680 21.960c.525.100.717-.228.717-.506 0-.250-.010-1.079-.015-1.957-2.921.635-3.538-1.240-3.538-1.240-.478-1.214-1.166-1.537-1.166-1.537-.953-.652.072-.638.072-.638 1.055.074 1.610 1.083 1.610 1.083.937 1.606 2.459 1.142 3.058.873.095-.679.367-1.142.667-1.405-2.332-.265-4.784-1.166-4.784-5.190 0-1.146.410-2.083 1.081-2.817-.108-.266-.468-1.333.103-2.779 0 0 .882-.282 2.888 1.076a10.060 10.060 0 0 1 5.258 0c2.005-1.358 2.885-1.076 2.885-1.076.572 1.446.212 2.513.104 2.779.673.734 1.080 1.671 1.080 2.817 0 4.034-2.456 4.922-4.795 5.182.377.324.713.965.713 1.945 0 1.405-.013 2.538-.013 2.883 0 .281.190.610.722.506A10.500 10.500 0 0 0 12 1.500Z"/></svg></span></a></div>
-</div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg>Vornex</a><p>Built by Muhammad Sohaib Sarwar and team</p><div class="foot"><a href="/docs/vornex-brochure.pdf">Brochure</a><a href="https://github.com/Sohaib-Sarwar/Vornex">GitHub</a><a href="/download">Download</a></div></div></footer>
 </body></html>

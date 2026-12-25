@@ -4,9 +4,9 @@
 
 <h1>Vornex</h1>
 
-<h3>Send money home with a single link</h3>
+<h3>Send money home on the blockchain. Secure, with low fees.</h3>
 
-<p>A self-custody Android wallet for remittance. It holds eight digital assets on six networks, pays by link, address or QR code,<br/>and keeps every key inside the phone.</p>
+<p>A self-custody Android wallet for remittance. It holds eight digital assets on six networks, sends straight from wallet to wallet,<br/>and keeps every key inside the phone.</p>
 
 <p>
   <a href="#in-one-minute"><strong>Overview</strong></a> ·
@@ -38,7 +38,7 @@
 <table>
   <tr>
     <td align="center"><b>Keys stay on the phone</b><br/><sub>locked by a PIN and by the phone's security chip</sub></td>
-    <td align="center"><b>Pay by link</b><br/><sub>the recipient needs no wallet beforehand, and unclaimed money comes back</sub></td>
+    <td align="center"><b>Wallet to wallet</b><br/><sub>the blockchain checks and records every payment, with no bank in between</sub></td>
     <td align="center"><b>Fake addresses stopped</b><br/><sub>fixed rules compare the full address before you pay</sub></td>
     <td align="center"><b>Six real networks</b><br/><sub>Base, Ethereum, BNB Chain, Tron, Solana and Bitcoin</sub></td>
   </tr>
@@ -59,9 +59,10 @@ counted 270 million "address poisoning" attempts in two years
 
 | You want to | Vornex |
 |---|---|
-| Pay someone who has no wallet | Locks the money in a smart contract and gives you a link to share |
-| Take back money nobody claimed | Cancels any time before the claim, or refunds after it expires |
-| Pay a saved address | Compares every character, and stops a lookalike |
+| Send money | Signs on your phone, and the blockchain delivers it straight to their wallet |
+| Pay a low fee | Uses USDC on Base, where the server pays the network fee for you. Other coins pay their own network’s fee |
+| Avoid a wrong address | Compares every character, and stops a lookalike |
+| Pay someone who has no wallet yet | Can hold the money in a smart contract until they make one, and return it if they don’t |
 | Receive a coin | Asks for the coin first, then shows the address and QR code for the correct network |
 | See how you are doing | Shows gains and losses over one or seven days, at live prices |
 | Swap | Shows the rate, and the least you will get, before you confirm |
@@ -72,15 +73,15 @@ counted 270 million "address poisoning" attempts in two years
 
 ## Demo clips
 
-| Send by link | Fake address stopped |
+| Send | Fake address stopped |
 |---|---|
-| ![Choosing a person, typing an amount and sending by link](docs/demo/send.gif) | ![The scam block compares two addresses](docs/demo/scam.gif) |
+| ![Choosing a person, typing an amount and reviewing it](docs/demo/send.gif) | ![The scam block compares two addresses](docs/demo/scam.gif) |
 | **Assets, gains and losses** | **Receive on the correct network** |
 | ![The assets page over one and seven days](docs/demo/assets.gif) | ![Choosing USDT and getting its QR code](docs/demo/receive.gif) |
 | **Swap at the live price** | **Activity** |
 | ![Swapping USDC for ETH](docs/demo/swap.gif) | ![Payments by day, filtered](docs/demo/activity.gif) |
 | **What happens to the money** | **Two locks on the key** |
-| ![The payment moves from phone to server to contract to wallet](docs/demo/how.gif) | ![PIN lock and security chip lock](docs/demo/key.gif) |
+| ![The payment moves from phone to server to blockchain to wallet](docs/demo/how.gif) | ![PIN lock and security chip lock](docs/demo/key.gif) |
 
 ---
 
@@ -88,28 +89,26 @@ counted 270 million "address poisoning" attempts in two years
 
 <img src="docs/art/architecture.png" alt="Vornex architecture: the app with its encrypted vault, the server on Vercel, the blockchains and the recipient's phone" width="100%" />
 
-**A payment by link, step by step**
+**A payment, step by step**
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S as Sender's phone
+    participant S as Your phone
     participant R as Relayer (Vercel)
-    participant E as VornexEscrow (Base Sepolia)
-    participant F as Recipient's phone
-    S->>S: Unlock, review, sign one USDC authorization
+    participant B as Blockchain (USDC on Base Sepolia)
+    participant F as Their wallet
+    S->>S: Unlock, compare the full address, review
+    S->>S: Sign the amount and the recipient with your key
     S->>R: Signed payment
     R->>R: Check the signature and simulate it
-    R->>E: create (the relayer pays the fee)
-    S-->>F: Link with a one-time key, shared privately
-    F->>F: Sign a claim for this wallet's own address
-    F->>R: Signed claim
-    R->>E: claim
-    E->>F: USDC
-    Note over S,E: Not claimed? Cancel any time, or refund after it expires
+    R->>B: Submit it and pay the network fee
+    B->>B: Check the signature, record the payment
+    B->>F: USDC arrives
+    Note over S,F: Other coins skip the relayer: the phone sends them straight to their own network
 ```
 
-The relayer can refuse to help, but it cannot change the amount, the recipient or the expiry: the signatures cover all of them.
+The relayer can refuse to help, but it cannot change the amount or the recipient: the signature covers both.
 
 ---
 
@@ -129,13 +128,13 @@ Easy PINs are refused, following [Markert et al., IEEE S&P 2020](https://doi.org
 | Attack | What stops it | Tested |
 |---|---|---|
 | Someone copies a claim transaction to steal it | The one-time key signs the recipient's address | Yes |
-| A dishonest relayer changes the payment | The sender's signature covers amount, claim key and expiry | Yes |
+| A dishonest relayer changes the payment | The sender's signature covers the amount and who gets it | Yes |
 | A lookalike address is pasted | Same ends, different middle: blocked | Yes |
 | Reentrancy, double claim, double refund | State changes before payment, plus a reentrancy guard | Yes |
 | The stored vault is edited | AES-256-GCM refuses to open it | Yes |
 | An admin key is stolen | The contract has no admin, pause or upgrade | By design |
 
-**What it cannot stop.** Anyone who gets a claim link can take that payment, so share it privately. Lost recovery words
+**What it cannot stop.** For a person with no wallet, the app can make a claim link; anyone who gets that link can take that payment, so it must stay private. Lost recovery words
 cannot be recovered. Every transfer is public. Circle can freeze USDC. Malware with full control of an unlocked phone can act as its owner.
 
 ---
@@ -165,7 +164,7 @@ The AI never decides whether an address is safe. Fixed rules do, and they work o
 
 ```
 app/        Android app, and its native module
-core/       keys, addresses, vault, claim links, risk rules
+core/       keys, addresses, vault, risk rules
 contracts/  VornexEscrow and its tests
 web/        landing page, claim page, relayer and assistant
 film/       the demonstration video, made from phone recordings

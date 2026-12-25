@@ -66,7 +66,7 @@ export default function Review() {
           </Press>
         )}
         {error && <T size={15} c="#FFC9C2" center accessibilityLiveRegion="polite" style={{ marginBottom: 6 }}>{error}</T>}
-        <Btn kind="white" title={byLink ? 'Send by link' : `Send ${usd(amount)}`} busy={busy || risks === null} disabled={blocked || (confirm && !sure)} onPress={go} />
+        <Btn kind="white" title={`Send ${usd(amount)}`} busy={busy || risks === null} disabled={blocked || (confirm && !sure)} onPress={go} />
       </>
     }>
       <Header title="Review" />
@@ -79,7 +79,7 @@ export default function Review() {
 
       {to && (
         <View style={[{ flexDirection: 'row', borderRadius: 28, padding: 5, marginTop: 24 }, GLASS]}>
-          {[['To their wallet', false], ['By link', true]].map(([t, v]) => (
+          {[['To their wallet', false], ['No wallet yet', true]].map(([t, v]) => (
             <Press key={String(v)} aria-selected={byLink === v} onPress={() => { setByLink(v as boolean); setSure(false); }} style={{ flex: 1, minHeight: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: byLink === v ? C.white : 'transparent' }}><T size={15} w="m" c={byLink === v ? C.ink : C.white}>{t as string}</T></Press>
           ))}
         </View>

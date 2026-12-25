@@ -3,7 +3,8 @@ import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { saveWallet } from '@/lib/store';
-import { Btn, C, Press, T } from '@/ui/kit';
+import { Btn, C, GLASS, IMG, Press, T } from '@/ui/kit';
+import { Chip, Words } from '@/ui/phrase';
 import { PinScreen } from '@/ui/pin';
 import { Header, Page } from '@/ui/screen';
 
@@ -21,49 +22,50 @@ export default function Create() {
   const phrase = useMemo(createRecoveryPhrase, []);
   const words = useMemo(() => phrase.split(' '), [phrase]);
   const asks = useMemo(() => shuffle([...words.keys()]).slice(0, 3).sort((a, b) => a - b), [words]);
-  const choices = useMemo(() => asks.map((i) => shuffle([words[i]!, ...shuffle(words.filter((w) => w !== words[i])).slice(0, 3)])), [asks, words]);
+  const chips = useMemo(() => shuffle([...asks.map((i) => words[i]!), ...shuffle(words.filter((w) => !asks.some((i) => words[i] === w))).slice(0, 3)]), [asks, words]);
   const [step, setStep] = useState<'show' | 'check' | 'pin' | 'again'>('show');
-  const [n, setN] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
   const [wrong, setWrong] = useState(false);
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
+  const pick = (w: string) => {
+    const next = [...picked, w];
+    setWrong(false);
+    if (next.length < asks.length) return setPicked(next);
+    if (next.every((x, k) => x === words[asks[k]!])) return setStep('pin');
+    setWrong(true); setPicked([]);
+  };
+
   if (step === 'show') {
     return (
-      <Page light footer={<Btn title="I wrote them down" onPress={() => setStep('check')} />}>
-        <Header light />
-        <T size={34} w="m" style={{ marginTop: 18 }} accessibilityRole="header">Write down these 12 words</T>
-        <T size={16} c={C.grey} style={{ marginTop: 10 }}>On paper only. Anyone who sees them can take your money.</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 24, backgroundColor: C.mist, borderRadius: 24, paddingVertical: 12 }}>
-          {words.map((w, i) => (
-            <View key={i} style={{ width: '50%', flexDirection: 'row', paddingVertical: 9, paddingHorizontal: 20, gap: 10 }}>
-              <T size={17} c={C.grey} style={{ width: 24 }}>{i + 1}</T><T size={17} w="s">{w}</T>
-            </View>
-          ))}
-        </View>
+      <Page img={IMG.send} footer={<Btn kind="white" title="I wrote them down" disabled={!shown} onPress={() => { setPicked([]); setWrong(false); setStep('check'); }} />}>
+        <Header />
+        <T size={34} w="m" c={C.white} style={{ marginTop: 14 }} accessibilityRole="header">Your 12 words</T>
+        <T size={16} c={C.soft} style={{ marginTop: 8, marginBottom: 20 }}>Write them on paper, in order. Anyone who has them can take your money.</T>
+        <Words words={words} covered={!shown} onShow={() => setShown(true)} />
       </Page>
     );
   }
   if (step === 'check') {
-    const i = asks[n]!;
     return (
-      <Page light>
-        <Header light />
-        <T size={34} w="m" style={{ marginTop: 18 }} accessibilityRole="header">Which one is word {i + 1}?</T>
-        <T size={16} c={wrong ? C.red : C.grey} style={{ marginTop: 10, marginBottom: 24 }}>{wrong ? 'Not that one. Check your paper.' : `${n + 1} of 3`}</T>
-        <View style={{ gap: 10 }}>
-          {choices[n]!.map((w) => (
-            <Press key={w} onPress={() => {
-              if (w !== words[i]) return setWrong(true);
-              setWrong(false);
-              if (n === 2) setStep('pin'); else setN(n + 1);
-            }} style={{ minHeight: 62, borderRadius: 20, backgroundColor: C.mist, justifyContent: 'center', paddingHorizontal: 22 }}>
-              <T size={18} w="m">{w}</T>
+      <Page img={IMG.send} footer={<Btn kind="plainLight" title="Show the words again" onPress={() => setStep('show')} />}>
+        <Header />
+        <T size={34} w="m" c={C.white} style={{ marginTop: 14 }} accessibilityRole="header">Check your words</T>
+        <T size={16} c={wrong ? C.down : C.soft} style={{ marginTop: 8, marginBottom: 20 }} accessibilityLiveRegion="polite">{wrong ? 'Not a match. Check your paper.' : 'Tap the word for each number.'}</T>
+        <View style={{ gap: 8 }}>
+          {asks.map((i, k) => (
+            <Press key={i} onPress={() => setPicked(picked.slice(0, k))} accessibilityLabel={`Word ${i + 1}, ${picked[k] ?? 'empty'}`}
+              style={[GLASS, { minHeight: 62, borderRadius: 20, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 14 }, k === picked.length && { borderColor: C.white, backgroundColor: 'rgba(255,255,255,0.22)' }]}>
+              <T size={16} c={C.soft} style={{ width: 74 }}>Word {i + 1}</T><T size={19} w="m" c={C.white}>{picked[k] ?? ''}</T>
             </Press>
           ))}
         </View>
-        <View style={{ marginTop: 14 }}><Btn kind="plain" title="Show the words again" onPress={() => { setWrong(false); setStep('show'); }} /></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 24, justifyContent: 'center' }}>
+          {chips.map((w) => <Chip key={w} word={w} used={picked.includes(w)} onPress={() => pick(w)} />)}
+        </View>
       </Page>
     );
   }

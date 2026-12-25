@@ -12,6 +12,10 @@ export const normalizePhrase = (input: string): string =>
 
 export const isValidPhrase = (input: string): boolean => validateMnemonic(normalizePhrase(input), wordlist);
 
+/** Recovery phrases use only these 2,048 words. */
+export const isPhraseWord = (word: string): boolean => wordlist.includes(word);
+export const phraseWords = (start: string, most = 4): string[] => (start ? wordlist.filter((w) => w.startsWith(start)).slice(0, most) : []);
+
 /** Path m/44'/60'/0'/0/index, the one MetaMask uses, so phrases work in both. */
 export function accountFromPhrase(phrase: string, index = 0): HDAccount {
   const normalized = normalizePhrase(phrase);

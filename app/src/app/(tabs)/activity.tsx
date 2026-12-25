@@ -43,9 +43,8 @@ export default function Activity() {
             <View style={{ backgroundColor: C.night, paddingTop: inset.top + 12, paddingHorizontal: 22, paddingBottom: 46 }}>
               <Bg img={IMG.hero} />
               <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50 }}><T size={36} w="m" c={C.white} style={{ flex: 1 }} accessibilityRole="header">Activity</T><Eye /></View>
-              <T size={40} w="m" c={hidden || plain ? C.white : tone(figure, true)} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 10 }}>{hidden ? '••••••' : plain ? dollars(figure) : signed(figure)}</T>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36, marginTop: 4 }}>
-                <T size={15} c={C.soft} numberOfLines={1} style={{ flex: 1 }}>{note} in {span} days</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 }}>
+                <T size={40} w="m" c={hidden || plain ? C.white : tone(figure, true)} numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }} accessibilityLabel={`${note} in ${span} days, ${hidden ? 'hidden' : plain ? dollars(figure) : signed(figure)}`}>{hidden ? '••••••' : plain ? dollars(figure) : signed(figure)}</T>
                 <Spans options={SPANS} value={span} onChange={setSpan} />
               </View>
             </View>

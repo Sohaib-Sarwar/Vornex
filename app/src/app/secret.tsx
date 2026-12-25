@@ -2,9 +2,9 @@ import { isEasyPin } from '@vornex/core';
 import { useLocalSearchParams } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { changePin, checkPin } from '@/lib/store';
-import { Btn, C, T } from '@/ui/kit';
+import { Btn, C, IMG, T } from '@/ui/kit';
+import { Words } from '@/ui/phrase';
 import { PinScreen } from '@/ui/pin';
 import { goBack, Header, Page } from '@/ui/screen';
 
@@ -13,6 +13,7 @@ export default function Secret() {
   usePreventScreenCapture('phrase');
   const words = useLocalSearchParams<{ do: string }>().do === 'words';
   const [phrase, setPhrase] = useState<string>();
+  const [shown, setShown] = useState(false);
   const [next, setNext] = useState<string>();
   const [s, setS] = useState<{ busy?: boolean; error?: string; until?: number }>({});
   const settle = () => new Promise((r) => setTimeout(r, 50)); // let the screen update before the slow part
@@ -32,12 +33,11 @@ export default function Secret() {
     }} />;
   }
   return (
-    <Page light footer={<Btn title="Done" onPress={goBack} />}>
-      <Header light title="Your 12 words" />
-      <T size={16} c={C.grey} style={{ marginTop: 14, marginBottom: 18 }}>Anyone with these words can take your money. Write them on paper.</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {phrase.split(' ').map((w, i) => <View key={i} style={{ flexGrow: 1, flexBasis: '46%', minHeight: 52, borderRadius: 18, backgroundColor: C.mist, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 }}><T size={14} c={C.grey} style={{ width: 20 }}>{i + 1}</T><T size={17} w="m">{w}</T></View>)}
-      </View>
+    <Page img={IMG.send} footer={<Btn kind="white" title="Done" onPress={goBack} />}>
+      <Header />
+      <T size={34} w="m" c={C.white} style={{ marginTop: 14 }} accessibilityRole="header">Your 12 words</T>
+      <T size={16} c={C.soft} style={{ marginTop: 8, marginBottom: 20 }}>Anyone who has them can take your money.</T>
+      <Words words={phrase.split(' ')} covered={!shown} onShow={() => setShown(true)} />
     </Page>
   );
 }

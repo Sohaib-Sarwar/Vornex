@@ -5,7 +5,7 @@ import Svg, { Line as SvgLine } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lookalike } from '@/lib/demo';
 import { guard, type Guard } from '@/lib/native';
-import { quickReady } from '@/lib/quick';
+import { quickProblem } from '@/lib/quick';
 import { disableQuick, erase, lock, useStore } from '@/lib/store';
 import { Bg, Btn, C, Icon, IMG, Press, T } from '@/ui/kit';
 import { Clock, Header, useFit, useTopBar } from '@/ui/screen';
@@ -29,8 +29,8 @@ export default function Security() {
   const s = useStore();
   const [chip, setChip] = useState<Guard | 'none'>('none');
   const [sure, setSure] = useState(false);
-  const [finger, setFinger] = useState(false);
-  useEffect(() => { void quickReady().then(setFinger, () => {}); void guard().then(setChip, () => {}); }, []);
+  const [finger, setFinger] = useState<string | null>('…');
+  useEffect(() => { void quickProblem().then(setFinger, () => {}); void guard().then(setChip, () => {}); }, []);
   const demo = s.mode === 'demo';
   const checks: [string, string, boolean][] = [
     ['Phrase backed up', demo ? 'Sample' : 'Done', s.backedUp],
@@ -60,10 +60,10 @@ export default function Security() {
               <T size={17} w="m" style={{ flex: 1 }}>{title}</T><T size={14} c={C.grey}>{note}</T>
             </View>
           ))}
-          {!demo && finger && (
-            <Press accessibilityRole="switch" accessibilityState={{ checked: s.quick }} accessibilityLabel="Fingerprint unlock" onPress={() => (s.quick ? void disableQuick() : router.push('/fingerprint'))} style={{ marginTop: 10, borderRadius: 22, backgroundColor: C.mist, paddingHorizontal: 18, minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          {!demo && (
+            <Press accessibilityRole="switch" accessibilityState={{ checked: s.quick }} accessibilityLabel="Fingerprint unlock" disabled={!!finger} onPress={() => (s.quick ? void disableQuick() : router.push('/fingerprint'))} style={{ marginTop: 10, borderRadius: 22, backgroundColor: C.mist, paddingHorizontal: 18, minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Icon n="finger" /><T size={17} w="s" style={{ flex: 1 }}>Fingerprint unlock</T>
-              <View style={{ width: 52, height: 32, borderRadius: 16, padding: 4, backgroundColor: s.quick ? C.deep : '#B9C1CD', alignItems: s.quick ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.white }} /></View>
+              {finger ? <T size={14} c={C.grey}>{finger}</T> : <View style={{ width: 52, height: 32, borderRadius: 16, padding: 4, backgroundColor: s.quick ? C.deep : '#B9C1CD', alignItems: s.quick ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.white }} /></View>}
             </Press>
           )}
           {real?.address && (

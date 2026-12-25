@@ -12,10 +12,14 @@ import { closeWithChip, openWithChip } from './native';
 const SLOT = 'vornex.quick';
 const options = (prompt: string) => ({ requireAuthentication: true, authenticationPrompt: prompt, keychainService: 'vornex-quick' });
 
-export async function quickReady(): Promise<boolean> {
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return false; // Expo Go cannot do it
-  return SecureStore.canUseBiometricAuthentication() && (await LocalAuthentication.isEnrolledAsync());
+/** Why fingerprint unlock can't be used here, or null when it can. */
+export async function quickProblem(): Promise<string | null> {
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return 'Only in the installed app';
+  if (!(await LocalAuthentication.hasHardwareAsync())) return 'Not on this phone';
+  if (!SecureStore.canUseBiometricAuthentication() || !(await LocalAuthentication.isEnrolledAsync())) return 'Add one in phone settings';
+  return null;
 }
+export const quickReady = async (): Promise<boolean> => (await quickProblem()) === null;
 export const saveQuick = async (phrase: string) => SecureStore.setItemAsync(SLOT, await closeWithChip(phrase), options('Turn on fingerprint unlock'));
 export const readQuick = async () => {
   const saved = await SecureStore.getItemAsync(SLOT, options('Unlock Vornex'));

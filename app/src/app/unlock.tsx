@@ -9,8 +9,9 @@ export default function Unlock() {
   const { quick } = useStore();
   const [s, setS] = useState<{ busy?: boolean; error?: string; until?: number }>({});
   const finger = async () => {
-    const r = await unlockQuick();
-    if (r === 'gone') setS({ error: 'Fingerprints changed. Use your PIN.' });
+    setS({ busy: true }); // stays until the wallet is open, so a match never looks ignored
+    const r = await unlockQuick().catch(() => 'no' as const);
+    if (r !== 'open') setS(r === 'gone' ? { error: 'Fingerprints changed. Use your PIN.' } : {});
   };
   const [sure, setSure] = useState(false);
   useEffect(() => {

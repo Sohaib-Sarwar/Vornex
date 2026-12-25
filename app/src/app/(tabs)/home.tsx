@@ -1,5 +1,4 @@
 import { router, useFocusEffect } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +11,7 @@ import { COINS, fromUnits, worth } from '@/lib/swap';
 import { Avatar, Bg, C, CoinMark, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
 import { Section, Ticket } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
-import { useTopBar } from '@/ui/screen';
+import { Clock, useTopBar } from '@/ui/screen';
 
 export default function Home() {
   const inset = useSafeAreaInsets();
@@ -30,7 +29,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
-      <StatusBar style="light" />
+      <Clock />
       <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}
         refreshControl={<RefreshControl refreshing={pulling} tintColor={C.white} progressViewOffset={inset.top} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), refreshPrices()]); setPulling(false); }} />}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingBottom: 48, paddingHorizontal: 22 }}>
@@ -43,7 +42,6 @@ export default function Home() {
                 <T size={14} c={C.soft} numberOfLines={1}>{short(s.address)}</T>
               </View>
             </Press>
-            <IconBtn n="scan" label="Scan a code" onPress={() => router.push('/scan')} />
             <IconBtn n="chat" label="Helper" onPress={() => router.push('/helper')} />
           </View>
           <T size={15} c={C.soft} style={{ marginTop: 18 }}>Balance</T>

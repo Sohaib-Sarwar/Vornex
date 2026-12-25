@@ -1,5 +1,5 @@
 import type { ImageSource } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bg, C, IconBtn, T } from './kit';
 
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+
+/** Colours the clock and battery for the screen in front. Hidden tabs stay mounted, so they must not have a say. */
+export const Clock = ({ dark }: { dark?: boolean }) => (useIsFocused() ? <StatusBar style={dark ? 'dark' : 'light'} /> : null);
 
 export function Header({ title, light, right }: { title?: string; light?: boolean; right?: ReactNode }) {
   return (
@@ -36,7 +39,7 @@ export function Page({ children, footer, light, img, scroll = true }: { children
   const pad = { paddingTop: inset.top + 10, paddingHorizontal: 22 };
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: light ? C.white : C.night }}>
-      <StatusBar style={light ? 'dark' : 'light'} />
+      <Clock dark={light} />
       {img && <Bg img={img} />}
       {scroll
         ? <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[wide, pad, { flexGrow: 1, paddingBottom: 24 }]}>{children}</ScrollView>

@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { usd } from '@/lib/money';
 import { useStore, type Tx } from '@/lib/store';
 import { C, Press, T } from '@/ui/kit';
 import { TxRow } from '@/ui/parts';
-import { useTopBar } from '@/ui/screen';
+import { Clock, useTopBar } from '@/ui/screen';
 
 const FILTERS: [string, (t: Tx) => boolean][] = [['All', () => true], ['Sent', (t) => t.kind === 'out' || t.kind === 'link'], ['Received', (t) => t.kind === 'in'], ['Waiting', (t) => t.status === 'waiting']];
 export default function Activity() {
@@ -19,7 +18,7 @@ export default function Activity() {
   const sent = txs.filter((t) => (t.kind === 'out' || t.kind === 'link') && t.at > month && ['complete', 'claimed', 'waiting', 'pending'].includes(t.status)).reduce((a, t) => a + BigInt(t.amount), 0n);
   return (
     <View style={{ flex: 1, backgroundColor: C.white }}>
-      <StatusBar style="dark" />
+      <Clock dark />
       <FlatList onScroll={top.onScroll} scrollEventThrottle={32} data={list} keyExtractor={(t) => t.id} renderItem={({ item }) => <TxRow t={item} />} contentContainerStyle={{ paddingTop: inset.top + 22, paddingHorizontal: 22, paddingBottom: inset.bottom + 110 }}
         ListHeaderComponent={
           <View>

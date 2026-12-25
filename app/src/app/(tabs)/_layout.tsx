@@ -1,5 +1,5 @@
 import { router, Tabs, type Href } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { Fragment, type ComponentProps } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, Icon, Press, type IconName } from '@/ui/kit';
@@ -16,10 +16,17 @@ function Nav({ state }: Bar) {
           const [label, icon] = ITEMS[r.name] ?? [r.name, 'home'];
           const on = state.index === i;
           return (
-            <Press key={r.key} accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={() => router.navigate(`/${r.name}` as Href)}
-              style={{ width: 60, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent' }}>
+            <Fragment key={r.key}>
+            {i === 2 && ( // the scanner sits in the middle and opens over the tabs
+              <Press accessibilityLabel="Scan a code" onPress={() => router.push('/scan')} style={{ width: 54, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: C.deep }}>
+                <Icon n="scan" c={C.white} />
+              </Press>
+            )}
+            <Press accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={() => router.navigate(`/${r.name}` as Href)}
+              style={{ width: 54, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent' }}>
               <Icon n={icon} c={on ? C.ink : '#C6CEDA'} />
             </Press>
+            </Fragment>
           );
         })}
       </View>

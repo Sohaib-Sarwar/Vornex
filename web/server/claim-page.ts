@@ -15,7 +15,7 @@ async function run() {
   open.href = `vornex://claim${location.hash}`;
   open.hidden = false;
   const { live, escrow } = (await fetch("/api/status").then((r) => r.json())) as { live: boolean; escrow: Address | null };
-  if (!live || !escrow) return say("Vornex’s server is offline. The money is safe, try later.");
+  if (!live || !escrow) return say("Vornex’s server is offline. Try again later.");
   const chain = createPublicClient({ transport: http("https://sepolia.base.org") });
   const [, expiresAt, status, , amount] = await chain.readContract({ address: escrow, abi: escrowAbi, functionName: "remittances", args: [link.id] });
   if (amount > 0n) $("sum").textContent = `$${Number(formatUnits(amount, 6)).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;

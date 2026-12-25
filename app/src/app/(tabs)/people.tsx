@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '@/lib/store';
 import { Avatar, Bg, Btn, C, IconBtn, IMG, Press, T } from '@/ui/kit';
-import { useTopBar } from '@/ui/screen';
+import { Clock, useTopBar } from '@/ui/screen';
 
 export default function People() {
   const inset = useSafeAreaInsets();
@@ -13,7 +12,7 @@ export default function People() {
   return (
     <View style={{ flex: 1, backgroundColor: C.night }}>
       <Bg img={IMG.hero} />
-      <StatusBar style="light" />
+      <Clock />
       <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: inset.top + 16, paddingHorizontal: 22, paddingBottom: inset.bottom + 110 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -5,69 +5,69 @@ WEBVTT
 Sending two hundred dollars home costs about twelve dollars and seventy cents.
 
 2
-00:00:07.959 --> 00:00:12.483
-This is Vornex. A wallet that sends money home with just a link.
+00:00:07.959 --> 00:00:13.728
+This is Vornex. It sends money home on the blockchain. Secure, with low fees.
 
 3
-00:00:12.883 --> 00:00:16.847
+00:00:14.128 --> 00:00:18.092
 Your balance, in dollars and in rupees, at the live rate.
 
 4
-00:00:17.147 --> 00:00:22.038
+00:00:18.392 --> 00:00:23.283
 Eight coins, on six networks. You see what you gained, and what you lost.
 
 5
-00:00:22.838 --> 00:00:25.922
-Pick a person. Type an amount. Send it by link.
+00:00:24.083 --> 00:00:27.322
+Pick a person. Type an amount. Check it, and send.
 
 6
-00:00:30.984 --> 00:00:36.792
-Now the money waits. Whoever opens the link first gets it, so share it only with them.
+00:00:28.552 --> 00:00:32.209
+It goes straight to their wallet, with no bank in between.
 
 7
-00:00:37.392 --> 00:00:42.678
-Here is what just happened. Your phone signs the payment. The key never leaves it.
+00:00:32.809 --> 00:00:37.166
+Here is how. Your phone signs the payment. The key never leaves it.
 
 8
-00:00:42.728 --> 00:00:46.510
+00:00:37.216 --> 00:00:40.998
 Our server pays the network fee, and can’t change a thing.
 
 9
-00:00:46.560 --> 00:00:51.378
-A smart contract holds the money, and pays only the wallet that claims it.
+00:00:41.048 --> 00:00:45.936
+The blockchain checks the signature, records the payment, and pays their wallet.
 
 10
-00:00:51.428 --> 00:00:53.887
-Not claimed? It comes back to you.
+00:00:45.986 --> 00:00:49.177
+Once it is recorded, no one can change it.
 
 11
-00:00:54.987 --> 00:00:59.994
-This address looks like Ammi’s. It isn’t. Vornex stops it before you pay.
+00:00:50.277 --> 00:00:55.836
+This address looks like one you saved. It isn’t. Vornex stops it before you pay.
 
 12
-00:01:00.794 --> 00:01:05.832
+00:00:56.636 --> 00:01:01.674
 To receive, choose the coin and its network. Vornex makes the right code.
 
 13
-00:01:06.632 --> 00:01:09.826
+00:01:02.474 --> 00:01:05.668
 Swap dollars for Ether, at the live price.
 
 14
-00:01:13.443 --> 00:01:16.967
+00:01:09.394 --> 00:01:12.918
 So where is your key? It is locked with your PIN,
 
 15
-00:01:16.967 --> 00:01:21.893
+00:01:12.918 --> 00:01:17.844
 and locked again by a second key, inside the phone’s own security chip.
 
 16
-00:01:23.193 --> 00:01:25.560
+00:01:19.144 --> 00:01:21.511
 See what came in, and what went out.
 
 17
-00:01:28.331 --> 00:01:34.853
+00:01:24.235 --> 00:01:30.757
 We ran the whole path on a copy of the real network, against the real USDC contract.
 
 18
-00:01:36.153 --> 00:01:38.265
+00:01:32.057 --> 00:01:34.169
 Vornex. Your keys, your money.

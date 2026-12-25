@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { getJson } from './http';
-import { loadPrices, type Prices } from './rates';
+import { keepKnown, loadPrices, type Prices } from './rates';
 
 const KEY = 'vornex.prices';
 const EVERY = 60_000;
@@ -22,7 +22,7 @@ export async function refreshPrices(): Promise<void> {
   busy = true;
   if (timer) clearTimeout(timer);
   try {
-    const prices = await loadPrices(getJson, Date.now);
+    const prices = keepKnown(await loadPrices(getJson, Date.now), live.prices);
     wait = EVERY;
     set({ prices, failed: false });
     void AsyncStorage.setItem(KEY, JSON.stringify(prices));

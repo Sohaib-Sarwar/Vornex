@@ -96,8 +96,8 @@ export function Btn({ title, onPress, kind = 'ink', disabled, busy }: { title: s
   const plain = kind.startsWith('plain');
   return (
     <Press onPress={onPress} disabled={disabled || busy} accessibilityLabel={title}
-      style={[{ minHeight: plain ? 48 : 60, borderRadius: 30, paddingHorizontal: 20, alignSelf: 'stretch' }, center, box]}>
-      <T size={17} w={plain ? 'm' : 's'} c={color} center>{busy ? 'One moment…' : title}</T>
+      style={[{ minHeight: plain ? 48 : 60, borderRadius: 30, paddingHorizontal: plain ? 8 : 20, alignSelf: 'stretch' }, center, box]}>
+      <T numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3} size={17} w={plain ? 'm' : 's'} c={color} center>{busy ? 'One moment…' : title}</T>
     </Press>
   );
 }

@@ -19,21 +19,14 @@ import { goBack, Header, Page, Rise } from '@/ui/screen';
 import { Round, Sheet } from '@/ui/sheet';
 
 const round = (x: number, y: number, w: number, r: number) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${w - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
-/** Softly rounded squares and corner marks. Squares under the logo are left out. */
+/** Dots, and rounded corner marks. Dots under the logo are left out. */
 function qrPath(text: string) {
   const q = qrcode(0, 'H'); q.addData(text); q.make();
   const n = q.getModuleCount(), hole = Math.floor(n * 0.2) | 1, from = (n - hole) / 2, to = from + hole;
   const corner = (x: number, y: number) => (x < 7 || x >= n - 7) && y < 7 || (x < 7 && y >= n - 7);
   const inHole = (x: number, y: number) => x >= from && x < to && y >= from && y < to;
-  const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && q.isDark(y, x) && !corner(x, y) && !inHole(x, y);
   let dots = '', eyes = '';
-  // A corner is rounded only where nothing touches it, so neighbours stay joined and the code stays easy to scan.
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    if (!dark(x, y)) continue;
-    const u = dark(x, y - 1), r = dark(x + 1, y), d = dark(x, y + 1), l = dark(x - 1, y), k = 0.42;
-    const tl = u || l ? 0 : k, tr = u || r ? 0 : k, br = d || r ? 0 : k, bl = d || l ? 0 : k;
-    dots += `M${x + tl} ${y}H${x + 1 - tr}${tr ? `a${k} ${k} 0 0 1 ${k} ${k}` : ''}V${y + 1 - br}${br ? `a${k} ${k} 0 0 1 ${-k} ${k}` : ''}H${x + bl}${bl ? `a${k} ${k} 0 0 1 ${-k} ${-k}` : ''}V${y + tl}${tl ? `a${k} ${k} 0 0 1 ${k} ${-k}` : ''}z`;
-  }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x) && !corner(x, y) && !inHole(x, y)) dots += round(x + 0.04, y + 0.04, 0.92, 0.36);
   for (const [x, y] of [[0, 0], [n - 7, 0], [0, n - 7]] as const) eyes += round(x, y, 7, 2.1) + round(x + 1, y + 1, 5, 1.3) + round(x + 2, y + 2, 3, 0.9);
   return { dots, eyes, n };
 }

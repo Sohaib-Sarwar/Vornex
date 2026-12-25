@@ -74,7 +74,7 @@ export function useTotal(): { total: bigint | null; change: number | null } {
   if (!prices) return { total: null, change: null };
   let now = 0, before = 0;
   for (const c of COIN_IDS) { const v = worth(balanceOf(s, c), c, prices); now += v; before += v / (1 + (prices.coins[c].change ?? 0) / 100); }
-  return { total: BigInt(Math.round(now * 100)) * 10_000n, change: prices.source === 'CoinGecko' ? now - before : null };
+  return { total: BigInt(Math.round(now * 100)) * 10_000n, change: prices.coins.btc.change === null ? null : now - before };
 }
 
 /** A coin, the network it is on, its live price, and how much this wallet has. */

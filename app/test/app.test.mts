@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 // The app's bundler knows this name; plain Node has to be told.
 registerHooks({ resolve: (s, c, next) => next(s === '@vornex/core' ? new URL('../../core/src/index.ts', import.meta.url).href : s, c) });
-const { CODES, CURRENCIES, convert, fromCoinbase, fromGecko, loadPrices, showUnit, GECKO } = await import('../src/lib/rates.ts');
+const { CODES, CURRENCIES, convert, fromCoinbase, keepKnown, fromGecko, loadPrices, showUnit, GECKO } = await import('../src/lib/rates.ts');
 const { group, parseAmount, pressKey, usd } = await import('../src/lib/money.ts');
 const { paymentUri, readCode } = await import('../src/lib/code.ts');
 const { fromUnits, marketQuote, minimumOut, toUnits } = await import('../src/lib/swap.ts');
@@ -80,6 +80,12 @@ test('QR codes: Tron, Solana and Bitcoin addresses are told apart', () => {
 });
 test('a coin without a price cannot be swapped', () => {
   assert.throws(() => marketQuote('trx', 'usdc', 1_000_000n, fromCoinbase(coinbase, 1)), /NO_PRICE/);
+});
+test('a coin the backup service lacks keeps its last price for a day', () => {
+  const first = keepKnown(fromGecko(gecko), null), later = (h: number) => keepKnown(fromCoinbase(coinbase, first.at + h * 3_600_000), first);
+  assert.equal(later(2).coins.trx.usd, 0.28); assert.equal(later(2).coins.eth.change, null); assert.equal(later(0.5).coins.eth.change, 1.01);
+  assert.equal(later(25).coins.trx.usd, 0);
+  assert.equal(keepKnown(fromCoinbase(coinbase, first.at + 26 * 3_600_000), later(23)).coins.trx.usd, 0);
 });
 test('helper drafts only what was typed, for a saved person', () => {
   assert.deepEqual(readLocally('please send 20 to ammi', ['Ammi', 'Bilal']), { contactName: 'Ammi', amount: 20_000_000n });

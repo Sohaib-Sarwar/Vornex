@@ -17,7 +17,7 @@ export const CURRENCIES = {
 export type Currency = keyof typeof CURRENCIES;
 export const CODES = Object.keys(CURRENCIES) as Currency[];
 
-export interface Prices { fiat: Record<Currency, number>; coins: Record<Coin, Quote>; at: number; source: 'CoinGecko' | 'Coinbase' }
+export interface Prices { fiat: Record<Currency, number>; coins: Record<Coin, Quote>; at: number; source: 'CoinGecko' | 'Coinbase'; /** when every coin last had its own price */ full?: number }
 
 export const IDS: Record<Coin, string> = { usdc: 'usd-coin', usdt: 'tether', eth: 'ethereum', eth1: 'ethereum', btc: 'bitcoin', bnb: 'binancecoin', sol: 'solana', trx: 'tron' };
 const ALL = [...new Set(Object.values(IDS))].join(',');
@@ -79,6 +79,15 @@ export async function loadPrices(get: Get, now: () => number): Promise<Prices> {
   } catch {
     return fromCoinbase(await get(COINBASE), now());
   }
+}
+
+const HOUR = 3_600_000;
+/** The backup service lacks some coins. Keep their last known price for a day, and the daily change for an hour, rather than counting them as worthless. */
+export function keepKnown(next: Prices, last: Prices | null): Prices {
+  if (next.source === 'CoinGecko') return { ...next, full: next.at };
+  const full = last?.full ?? (last?.source === 'CoinGecko' ? last.at : 0), age = next.at - full;
+  if (!last || age > 24 * HOUR) return next;
+  return { ...next, full, coins: eachCoin((c) => ({ usd: next.coins[c].usd || last.coins[c].usd, change: next.coins[c].change ?? (age < HOUR ? last.coins[c].change : null) })) };
 }
 
 // --- converter ------------------------------------------------------------------------------

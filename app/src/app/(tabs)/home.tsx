@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocal } from '@/lib/currency';
 import { usdParts } from '@/lib/money';
@@ -18,7 +18,6 @@ export default function Home() {
   const s = useStore();
   const local = useLocal();
   const [picking, setPicking] = useState(false);
-  const [pulling, setPulling] = useState(false);
   useFocusEffect(useCallback(() => { void refresh(); }, []));
   const { total } = useTotal();
   const balance = total ?? BigInt(s.usdc);
@@ -26,14 +25,14 @@ export default function Home() {
   // As many coins as fit between the heading and the bar, sharing the space so none is left empty.
   const [height, setHeight] = useState(0), [sheetTop, setSheetTop] = useState(0), [assetsTop, setAssetsTop] = useState(0), [listTop, setListTop] = useState(0);
   const room = listTop ? height - sheetTop - assetsTop - listTop - inset.bottom - 92 : 0;
-  const rows = Math.min(COIN_IDS.length, Math.max(3, Math.floor(room / 60)));
-  const rowHeight = Math.min(76, Math.max(60, room / rows));
+  const rows = Math.min(COIN_IDS.length, Math.max(2, Math.floor(room / 58)));
+  const rowHeight = Math.max(58, Math.floor(room / rows));
+  const tight = room > 0 && room < 116; // only a very small screen or very large text has to scroll
 
   return (
     <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
-      <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}
-        refreshControl={<RefreshControl refreshing={pulling} tintColor={C.white} progressViewOffset={inset.top} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), refreshPrices()]); setPulling(false); }} />}>
+      <ScrollView scrollEnabled={tight} onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingBottom: 48, paddingHorizontal: 22 }}>
           <Bg img={IMG.hero} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -52,7 +51,7 @@ export default function Home() {
             <T size={17} w="m" c={C.soft}>{local.show(balance) ?? 'Test USDC'}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' }}><T size={13} w="s" c={C.white}>{local.code}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={13} c={C.white} w={2.4} /></View></View>
           </Press>
-          {s.loadError && <T size={14} c="#FFC9C2" style={{ marginTop: 6 }}>Offline. Pull down to retry.</T>}
+          {s.loadError && <Press accessibilityLabel="Offline. Try again" onPress={() => { void refresh(); void refreshPrices(); }}><T size={14} c="#FFC9C2" style={{ marginTop: 6 }}>Offline. Tap to retry.</T></Press>}
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
             <PillBtn title="Send" n="up" light onPress={() => router.push('/send')} />
             <PillBtn title="Receive" n="down" onPress={() => router.push('/receive')} />

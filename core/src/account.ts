@@ -1,6 +1,7 @@
 import { generateMnemonic, validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
-import { HDKey, hdKeyToAccount, mnemonicToAccount, type HDAccount } from "viem/accounts";
+import { HDKey, hdKeyToAccount, mnemonicToAccount, privateKeyToAccount, toAccount, type HDAccount, type LocalAccount } from "viem/accounts";
+import type { Address, Hex } from "viem";
 
 /** A new 12-word phrase from 128 bits of the platform's secure random generator. */
 export const createRecoveryPhrase = (): string => generateMnemonic(wordlist, 128);
@@ -20,3 +21,18 @@ export function accountFromPhrase(phrase: string, index = 0): HDAccount {
 
 /** The same account from a seed that native code has already stretched from the phrase. */
 export const accountFromSeed = (seed: Uint8Array, index = 0): HDAccount => hdKeyToAccount(HDKey.fromMasterSeed(seed), { addressIndex: index });
+
+/** An account whose address is already known. The slow curve setup waits until something is signed. */
+export function lazyAccount(key: Hex, address: Address): LocalAccount {
+  let made: ReturnType<typeof privateKeyToAccount> | undefined;
+  const real = () => {
+    made ??= privateKeyToAccount(key);
+    if (made.address !== address) throw new Error("Key and address do not match");
+    return made;
+  };
+  return toAccount({
+    address,
+    sign: (x) => real().sign(x), signMessage: (x) => real().signMessage(x), signAuthorization: (x) => real().signAuthorization(x),
+    signTransaction: (x, options) => real().signTransaction(x, options), signTypedData: (x) => real().signTypedData(x),
+  });
+}

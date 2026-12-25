@@ -33,7 +33,7 @@ export interface ScryptCost {
 /** Two of OWASP's equivalent minimum settings. The lighter one needs 16 MiB instead of 128 MiB. */
 export const SCRYPT_STRONG: ScryptCost = { N: 2 ** 17, r: 8, p: 1 };
 export const SCRYPT_LOW_MEMORY: ScryptCost = { N: 2 ** 14, r: 8, p: 5 };
-/** Also an OWASP setting: 64 MiB per guess, which a 4 GB phone can spare. */
+/** Also an OWASP setting. Wallets made before version 1.0 used it, so it still opens. */
 export const SCRYPT_PHONE: ScryptCost = { N: 2 ** 16, r: 8, p: 2 };
 const ALLOWED_COSTS = [SCRYPT_STRONG, SCRYPT_PHONE, SCRYPT_LOW_MEMORY];
 

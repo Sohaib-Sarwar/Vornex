@@ -8,7 +8,7 @@ import { base58, createBase58check } from "@scure/base";
 import { HDKey } from "@scure/bip32";
 import { mnemonicToSeedSync } from "@scure/bip39";
 import * as btc from "@scure/btc-signer";
-import { getAddress, isAddress } from "viem";
+import { getAddress, isAddress, type Address } from "viem";
 import { normalizePhrase } from "./account.ts";
 
 /** Base, Ethereum and BNB Chain share one kind of address. The other three each have their own. */
@@ -38,8 +38,14 @@ export function otherKeys(seed: Uint8Array): OtherKeys {
   return { btc: root.derive("m/84'/1'/0'/0/0").privateKey!, tron: root.derive("m/44'/195'/0'/0/0").privateKey!, sol: solanaKey(seed) };
 }
 
-const tronAddress = (key: Uint8Array): string =>
-  base58check.encode(concatBytes(Uint8Array.of(0x41), keccak_256(secp256k1.getPublicKey(key, false).slice(1)).slice(12)));
+const accountId = (pub: Uint8Array): Uint8Array => keccak_256(pub.slice(1)).slice(12);
+const tronAddress = (key: Uint8Array): string => base58check.encode(concatBytes(Uint8Array.of(0x41), accountId(secp256k1.getPublicKey(key, false))));
+
+/** Addresses from public keys that native code has already worked out. Ethereum's and Tron's are the long form. */
+export const addressesFromPublic = (p: Record<Family, Uint8Array>): OtherAddresses & { evm: Address } => ({
+  evm: getAddress(`0x${bytesToHex(accountId(p.evm))}`), btc: btc.p2wpkh(p.btc, NET).address!,
+  tron: base58check.encode(concatBytes(Uint8Array.of(0x41), accountId(p.tron))), sol: base58.encode(p.sol),
+});
 
 export const otherAddresses = (k: OtherKeys): OtherAddresses => ({
   btc: btc.p2wpkh(secp256k1.getPublicKey(k.btc, true), NET).address!, tron: tronAddress(k.tron), sol: base58.encode(ed25519.getPublicKey(k.sol)),

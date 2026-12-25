@@ -10,9 +10,9 @@ import android.security.keystore.KeyProperties
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.digests.SHA512Digest
 import org.bouncycastle.crypto.generators.PKCS5S2ParametersGenerator
-import org.bouncycastle.crypto.generators.SCrypt
 import org.bouncycastle.crypto.params.KeyParameter
 import org.bouncycastle.util.encoders.Hex
 import java.security.KeyStore
@@ -47,13 +47,21 @@ class VornexCryptoModule : Module() {
     Name("VornexCrypto")
 
     AsyncFunction("scrypt") { secret: String, salt: String, n: Int, r: Int, p: Int ->
-      Hex.toHexString(SCrypt.generate(Hex.decode(secret), Hex.decode(salt), n, r, p, 32))
+      // RFC 7914: PBKDF2, then the slow lanes side by side, then PBKDF2 again
+      fun pbkdf2(salted: ByteArray, bytes: Int) = PKCS5S2ParametersGenerator(SHA256Digest()).run {
+        init(Hex.decode(secret), salted, 1); (generateDerivedMacParameters(bytes * 8) as KeyParameter).key
+      }
+      val lanes = pbkdf2(Hex.decode(salt), p * 128 * r)
+      ScryptLanes.mixAll(lanes, n, r)
+      Hex.toHexString(pbkdf2(lanes, 32)).also { lanes.fill(0) }
     }
 
-    AsyncFunction("seed") { phrase: String ->
+    /** BIP-39: the phrase becomes a seed, and the seed becomes a private and a public key for each network. */
+    AsyncFunction("keys") { phrase: String ->
       val gen = PKCS5S2ParametersGenerator(SHA512Digest())
       gen.init(phrase.toByteArray(Charsets.UTF_8), "mnemonic".toByteArray(Charsets.UTF_8), 2048)
-      Hex.toHexString((gen.generateDerivedParameters(512) as KeyParameter).key)
+      val seed = (gen.generateDerivedParameters(512) as KeyParameter).key
+      WalletKeys.derive(seed).map { Hex.toHexString(it) }.also { seed.fill(0) }
     }
 
     /** HMAC-SHA256 under the chip's key. `fresh` starts a new wallet with a new key. */

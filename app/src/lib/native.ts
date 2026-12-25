@@ -1,4 +1,4 @@
-import { accountFromSeed, deriveKeyJs, normalizePhrase, otherAddresses, otherKeys, seedFromPhrase, SCRYPT_LOW_MEMORY, SCRYPT_PHONE, type BindKey, type DeriveKey, type OtherAddresses, type OtherKeys } from '@vornex/core';
+import { accountFromSeed, addressesFromPublic, deriveKeyJs, lazyAccount, normalizePhrase, otherAddresses, otherKeys, seedFromPhrase, SCRYPT_LOW_MEMORY, type BindKey, type DeriveKey, type OtherAddresses, type OtherKeys } from '@vornex/core';
 import { gcm } from '@noble/ciphers/aes.js';
 import { bytesToHex, hexToBytes, randomBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { requireOptionalNativeModule } from 'expo';
@@ -7,7 +7,7 @@ import type { LocalAccount } from 'viem';
 export type Guard = 'strongbox' | 'tee' | 'software';
 export interface Uptime { boot: number; ms: number }
 interface Native {
-  scrypt(secret: string, salt: string, n: number, r: number, p: number): Promise<string>; seed(phrase: string): Promise<string>;
+  scrypt(secret: string, salt: string, n: number, r: number, p: number): Promise<string>; /** a private and a public key for each network */ keys(phrase: string): Promise<string[]>;
   bind(data: string, fresh: boolean): Promise<string>; forget(): Promise<void>; guard(): Promise<Guard | 'none'>; uptime(): Promise<Uptime>;
 }
 /** Missing in Expo Go, where the same work runs in JavaScript and takes minutes instead of a moment. */
@@ -19,13 +19,18 @@ export const deriveKey: DeriveKey = async (secret, salt, c) =>
 /** Everything the phrase controls: one account for Base, Ethereum and BNB Chain, and one each for the others. */
 export interface Opened { account: LocalAccount; keys: OtherKeys; others: OtherAddresses }
 export async function openAccount(phrase: string): Promise<Opened> {
-  const seed = native ? hexToBytes(await native.seed(normalizePhrase(phrase))) : seedFromPhrase(phrase);
-  const keys = otherKeys(seed), account = accountFromSeed(seed);
+  if (native?.keys) {
+    const [evm, evmPub, btc, btcPub, tron, tronPub, sol, solPub] = (await native.keys(normalizePhrase(phrase))).map(hexToBytes) as [Uint8Array, Uint8Array, Uint8Array, Uint8Array, Uint8Array, Uint8Array, Uint8Array, Uint8Array];
+    const { evm: address, ...others } = addressesFromPublic({ evm: evmPub, btc: btcPub, tron: tronPub, sol: solPub });
+    return { account: lazyAccount(`0x${bytesToHex(evm)}`, address), keys: { btc, tron, sol }, others };
+  }
+  const seed = seedFromPhrase(phrase), keys = otherKeys(seed), account = accountFromSeed(seed);
   seed.fill(0);
   return { account, keys, others: otherAddresses(keys) };
 }
 
-export const COST = native ? SCRYPT_PHONE : SCRYPT_LOW_MEMORY;
+/** Five lanes: as much work per guess as OWASP asks, and the phone does them on five cores at once. */
+export const COST = SCRYPT_LOW_MEMORY;
 /** Ties the vault to a key inside this phone's secure hardware. `fresh` makes a new one for a new wallet. */
 export const bindKey = (fresh: boolean): BindKey | undefined =>
   native ? async (k) => hexToBytes(await native.bind(bytesToHex(k), fresh)) : undefined;

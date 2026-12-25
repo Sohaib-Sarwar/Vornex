@@ -1,4 +1,4 @@
-# Publishes the app's code over the air, from Expo's servers: npx eas-cli workflow:run update.yml
+# Publishes the app's code over the air, from Expo's servers: EAS_NO_VCS=1 EAS_PROJECT_ROOT=<repo> npx eas-cli workflow:run update.yml
 name: Update the app over the air
 on:
   workflow_dispatch: {}
@@ -7,6 +7,8 @@ jobs:
     name: Publish to phones
     type: update
     environment: preview
+    env:
+      EAS_NO_VCS: '1'
     params:
       platform: android
       branch: preview

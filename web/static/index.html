@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vornex: money home, one link</title>
+<title>Vornex: send money home with just a link</title>
 <meta name="description" content="A self-custody Android wallet for remittances. Send money by link, address or QR code.">
 <meta name="theme-color" content="#06080d">
-<meta property="og:title" content="Vornex"><meta property="og:description" content="Money home. One link."><meta property="og:image" content="https://vornexapp.vercel.app/img/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Vornex"><meta property="og:description" content="Send money home with just a link."><meta property="og:image" content="https://vornexapp.vercel.app/img/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon.webp"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preload" href="/fonts/500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
@@ -14,20 +14,20 @@
 <header class="hero">
   <nav aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg><span>Vornex</span></a>
-    <div class="links"><a class="fill" href="#features"><span>Features</span></a><a class="fill" href="#security"><span>Security</span></a><a class="fill" href="#demo"><span>Demonstration</span></a></div>
+    <div class="links"><a class="fill" href="#features"><span>Features</span></a><a class="fill" href="#security"><span>Security</span></a><a class="fill" href="#architecture"><span>Architecture</span></a><a class="fill" href="#demo"><span>Demonstration</span></a></div>
     <div class="tools"><a class="round fill" href="https://github.com/Sohaib-Sarwar/Vornex" aria-label="Source code on GitHub"><span><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.500A10.500 10.500 0 0 0 8.680 21.960c.525.100.717-.228.717-.506 0-.250-.010-1.079-.015-1.957-2.921.635-3.538-1.240-3.538-1.240-.478-1.214-1.166-1.537-1.166-1.537-.953-.652.072-.638.072-.638 1.055.074 1.610 1.083 1.610 1.083.937 1.606 2.459 1.142 3.058.873.095-.679.367-1.142.667-1.405-2.332-.265-4.784-1.166-4.784-5.190 0-1.146.410-2.083 1.081-2.817-.108-.266-.468-1.333.103-2.779 0 0 .882-.282 2.888 1.076a10.060 10.060 0 0 1 5.258 0c2.005-1.358 2.885-1.076 2.885-1.076.572 1.446.212 2.513.104 2.779.673.734 1.080 1.671 1.080 2.817 0 4.034-2.456 4.922-4.795 5.182.377.324.713.965.713 1.945 0 1.405-.013 2.538-.013 2.883 0 .281.190.610.722.506A10.500 10.500 0 0 0 12 1.500Z"/></svg></span></a><a class="round white fill" href="/download" aria-label="Download for Android"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg></span></a></div>
   </nav>
   <div class="first">
   <div class="pitch">
-    <h1>Money home.<br>One link.</h1>
-    <p>Six networks. Keys only you hold.</p>
+    <h1>Send money home <span>with just a link</span></h1>
+    <p>Eight coins on six networks. Your keys stay on your phone.</p>
     <div class="row"><a class="btn fill" id="get" href="/download"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500V15M7.500 10.500 12 15l4.500-4.500M4.500 16v2A2.500 2.500 0 0 0 7 20.500h10a2.500 2.500 0 0 0 2.500-2.500v-2"/></svg>Download for Android</span></a><a class="btn glass fill" href="#demo" aria-label="View demonstration"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg><b>View demonstration</b></span></a></div>
   </div>
-  <div class="phones" aria-hidden="true">
+  <div class="stage"><div class="phones" aria-hidden="true">
     <div class="phone"><img src="/shots/assets.webp" alt="" width="540" height="1210"></div>
     <div class="phone"><img src="/shots/home.webp" alt="" width="540" height="1210"></div>
     <div class="phone"><img src="/shots/code.webp" alt="" width="540" height="1210"></div>
-  </div>
+  </div></div>
   </div>
   <div class="tape"><ul aria-label="Supported assets and networks"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul><ul aria-hidden="true"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul><ul aria-hidden="true"><li><img src="/img/marks/btc.svg" alt="" width="34" height="34">Bitcoin</li><li><img src="/img/marks/eth.svg" alt="" width="34" height="34">Ethereum</li><li><img src="/img/marks/usdt.svg" alt="" width="34" height="34">Tether</li><li><img src="/img/marks/usdc.svg" alt="" width="34" height="34">USD Coin</li><li><img src="/img/marks/bnb.svg" alt="" width="34" height="34">BNB</li><li><img src="/img/marks/sol.svg" alt="" width="34" height="34">Solana</li><li><img src="/img/marks/trx.svg" alt="" width="34" height="34">Tron</li><li><img src="/img/marks/base.svg" alt="" width="34" height="34">Base</li></ul></div>
 </header>
@@ -73,6 +73,10 @@
     <li><h3>Your phone’s security chip</h3><p>Knox Vault on Galaxy S24 Ultra.</p></li>
     <li><h3>AES-256-GCM</h3><p>Locks it. Detects tampering.</p></li>
   </ol>
+</div></section>
+<section class="built" id="architecture"><div class="wrap">
+  <h2>Built around your key</h2>
+  <a href="/img/architecture.webp" aria-label="Open the architecture diagram"><picture><source media="(max-width:860px)" srcset="/img/architecture-tall.webp" width="1100" height="1650"><img src="/img/architecture.webp" alt="Architecture: the key stays in an encrypted vault on the phone. The server only pays the network fee. A smart contract holds the money until the recipient claims it." width="2200" height="1516" loading="lazy"></picture></a>
 </div></section>
 <section class="film" id="demo"><div class="wrap">
   <h2>Demonstration</h2>

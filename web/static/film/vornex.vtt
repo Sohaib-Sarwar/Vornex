@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:02.100 --> 00:00:07.159
+Sending two hundred dollars home costs about twelve dollars and seventy cents.
+
+2
+00:00:07.959 --> 00:00:12.483
+This is Vornex. A wallet that sends money home with just a link.
+
+3
+00:00:12.883 --> 00:00:16.847
+Your balance, in dollars and in rupees, at the live rate.
+
+4
+00:00:17.147 --> 00:00:22.038
+Eight coins, on six networks. You see what you gained, and what you lost.
+
+5
+00:00:22.838 --> 00:00:25.922
+Pick a person. Type an amount. Send it by link.
+
+6
+00:00:30.984 --> 00:00:36.792
+Now the money waits. Whoever opens the link first gets it, so share it only with them.
+
+7
+00:00:37.392 --> 00:00:42.678
+Here is what just happened. Your phone signs the payment. The key never leaves it.
+
+8
+00:00:42.728 --> 00:00:46.510
+Our server pays the network fee, and can’t change a thing.
+
+9
+00:00:46.560 --> 00:00:51.378
+A smart contract holds the money, and pays only the wallet that claims it.
+
+10
+00:00:51.428 --> 00:00:53.887
+Not claimed? It comes back to you.
+
+11
+00:00:54.987 --> 00:00:59.994
+This address looks like Ammi’s. It isn’t. Vornex stops it before you pay.
+
+12
+00:01:00.794 --> 00:01:05.832
+To receive, choose the coin and its network. Vornex makes the right code.
+
+13
+00:01:06.632 --> 00:01:09.826
+Swap dollars for Ether, at the live price.
+
+14
+00:01:13.443 --> 00:01:16.967
+So where is your key? It is locked with your PIN,
+
+15
+00:01:16.967 --> 00:01:21.893
+and locked again by a second key, inside the phone’s own security chip.
+
+16
+00:01:23.193 --> 00:01:25.560
+See what came in, and what went out.
+
+17
+00:01:28.331 --> 00:01:34.853
+We ran the whole path on a copy of the real network, against the real USDC contract.
+
+18
+00:01:36.153 --> 00:01:38.265
+Vornex. Your keys, your money.

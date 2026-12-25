@@ -1,9 +1,14 @@
-import { accountFromPhrase, accountFromSeed, deriveKeyJs, normalizePhrase, type DeriveKey } from '@vornex/core';
+import { accountFromPhrase, accountFromSeed, deriveKeyJs, normalizePhrase, SCRYPT_LOW_MEMORY, SCRYPT_PHONE, type BindKey, type DeriveKey } from '@vornex/core';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { requireOptionalNativeModule } from 'expo';
 import type { LocalAccount } from 'viem';
 
-interface Native { scrypt(secret: string, salt: string, n: number, r: number, p: number): Promise<string>; seed(phrase: string): Promise<string> }
+export type Guard = 'strongbox' | 'tee' | 'software';
+export interface Uptime { boot: number; ms: number }
+interface Native {
+  scrypt(secret: string, salt: string, n: number, r: number, p: number): Promise<string>; seed(phrase: string): Promise<string>;
+  bind(data: string, fresh: boolean): Promise<string>; forget(): Promise<void>; guard(): Promise<Guard | 'none'>; uptime(): Promise<Uptime>;
+}
 /** Missing in Expo Go, where the same work runs in JavaScript and takes minutes instead of a moment. */
 const native = requireOptionalNativeModule<Native>('VornexCrypto');
 
@@ -12,3 +17,12 @@ export const deriveKey: DeriveKey = async (secret, salt, c) =>
 
 export const openAccount = async (phrase: string): Promise<LocalAccount> =>
   native ? accountFromSeed(hexToBytes(await native.seed(normalizePhrase(phrase)))) : accountFromPhrase(phrase);
+
+export const COST = native ? SCRYPT_PHONE : SCRYPT_LOW_MEMORY;
+/** Ties the vault to a key inside this phone's secure hardware. `fresh` makes a new one for a new wallet. */
+export const bindKey = (fresh: boolean): BindKey | undefined =>
+  native ? async (k) => hexToBytes(await native.bind(bytesToHex(k), fresh)) : undefined;
+export const forgetKey = async () => { await native?.forget(); };
+export const guard = async (): Promise<Guard | 'none'> => (native ? native.guard() : 'none');
+/** A clock that the date setting cannot change. Expo Go has only the ordinary one. */
+export const uptime = async (): Promise<Uptime> => (native ? native.uptime() : { boot: 0, ms: Date.now() });

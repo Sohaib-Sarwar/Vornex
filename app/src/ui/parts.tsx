@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usd } from '@/lib/money';
 import { personById, type Tx } from '@/lib/store';
-import { Avatar, C, Icon, IMG, Press, T } from './kit';
+import { Avatar, C, Icon, IMG, Press, SwapMark, T } from './kit';
 
 export function when(at: number, now = Date.now()): string {
   const day = (t: number) => new Date(t).setHours(0, 0, 0, 0);
@@ -38,7 +38,7 @@ export function TxRow({ t }: { t: Tx }) {
   return (
     <Press onPress={() => router.push({ pathname: '/tx', params: { id: t.id } })} accessibilityLabel={`${t.name}, ${statusText(t)}, ${amount}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingVertical: 8 }}>
-      {t.kind === 'swap' ? <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="swap" size={20} /></View> : <Avatar name={t.name} photo={personById(t.personId)?.photo} />}
+      {t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} />}
       <View style={{ flex: 1 }}>
         <T size={17} w="m" numberOfLines={1}>{t.name}</T>
         <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)} {t.status === 'waiting' ? '' : when(t.at)}</T>

@@ -19,7 +19,7 @@ function Nav({ state }: Bar) {
             <Fragment key={r.key}>
             {i === 2 && ( // the scanner sits in the middle and opens over the tabs
               <Press accessibilityLabel="Scan a code" onPress={() => router.push('/scan')} style={{ width: 54, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: C.deep }}>
-                <Icon n="scan" c={C.white} />
+                <Icon n="scan" c={C.white} size={27} w={1.7} />
               </Press>
             )}
             <Press accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={() => router.navigate(`/${r.name}` as Href)}

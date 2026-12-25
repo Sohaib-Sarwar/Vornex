@@ -6,7 +6,7 @@ import { EXPLORER, readContractFacts, USDC_ADDRESS, type ContractFacts } from '@
 import { group } from '@/lib/money';
 import { getService } from '@/lib/relay';
 import { short, useStore } from '@/lib/store';
-import { Btn, C, Icon, IMG, Line, T } from '@/ui/kit';
+import { Btn, C, CoinMark, Icon, IMG, Line, T } from '@/ui/kit';
 import { goBack, Header, Page } from '@/ui/screen';
 
 const amount = (v: bigint, decimals: number) => {
@@ -43,7 +43,7 @@ export default function Contract() {
       {facts === null && <View style={{ flex: 1, justifyContent: 'center' }}><T size={18} c={C.white} center>This is a wallet, not a contract.</T><View style={{ marginTop: 16 }}><Btn kind="glass" title="Send money to it" onPress={() => router.replace({ pathname: '/send', params: { to: address } })} /></View></View>}
       {facts && (
         <>
-          <View style={{ width: 64, height: 64, borderRadius: 32, marginTop: 26, backgroundColor: known ? C.white : C.red, alignItems: 'center', justifyContent: 'center' }}><Icon n={known ? 'check' : 'warn'} size={30} c={known ? C.ink : C.white} w={2.2} /></View>
+          {usdc ? <View style={{ marginTop: 26 }}><CoinMark c="usdc" size={64} /></View> : <View style={{ width: 64, height: 64, borderRadius: 32, marginTop: 26, backgroundColor: known ? C.white : C.red, alignItems: 'center', justifyContent: 'center' }}><Icon n={known ? 'check' : 'warn'} size={30} c={known ? C.ink : C.white} w={2.2} /></View>}
           <T size={38} w="m" c={C.white} style={{ marginTop: 18 }} accessibilityRole="header">{title}</T>
           <T size={16} c={C.soft} style={{ marginTop: 10 }}>{body}</T>
           {facts.flagged && <T size={16} w="s" c="#FFC9C2" style={{ marginTop: 12 }}>Reported as a scam.</T>}

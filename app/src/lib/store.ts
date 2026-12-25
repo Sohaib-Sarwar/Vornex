@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  assessTransfer, openVault, sealVault, SCRYPT_LOW_MEMORY, type RiskFinding, type Vault,
+  assessTransfer, openVault, sealVault, type RiskFinding, type Vault,
 } from '@vornex/core';
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 import type { Address, Hex, LocalAccount } from 'viem';
 import { isContract, loadBalances, loadTransfers, sendUsdc, USDC_ADDRESS, waitFor } from './chain';
-import { deriveKey, openAccount } from './native';
+import { bindKey, COST, deriveKey, forgetKey, openAccount, uptime } from './native';
 import { dropQuick, quickReady, readQuick, saveQuick } from './quick';
 import type { Coin, Currency, Prices } from './rates';
 import { COINS, fromUnits, marketQuote } from './swap';
@@ -88,7 +88,7 @@ export const startDemo = () =>
 
 export async function saveWallet(phrase: string, pin: string, backedUp: boolean) {
   const next = await openAccount(phrase);
-  const vault = await sealVault(phrase, pin, SCRYPT_LOW_MEMORY, deriveKey);
+  const vault = await sealVault(phrase, pin, COST, deriveKey, bindKey(true));
   await SecureStore.setItemAsync(VAULT, JSON.stringify(vault));
   await SecureStore.deleteItemAsync(TRIES);
   // Offered once here. Turning it down is fine: it stays available under Security.
@@ -98,9 +98,11 @@ export async function saveWallet(phrase: string, pin: string, backedUp: boolean)
   void refresh();
 }
 
-interface Tries { wrong: number; until: number }
+/** `end` counts on the phone's own running clock, so changing the date does not shorten a wait. */
+interface Tries { wrong: number; boot: number; end: number }
 const readTries = async (): Promise<Tries> =>
-  JSON.parse((await SecureStore.getItemAsync(TRIES)) ?? '{"wrong":0,"until":0}') as Tries;
+  JSON.parse((await SecureStore.getItemAsync(TRIES)) ?? '{"wrong":0,"boot":0,"end":0}') as Tries;
+const saveTries = (t: Tries) => SecureStore.setItemAsync(TRIES, JSON.stringify(t));
 
 /** How long to wait after a wrong PIN: nothing for four, then 30 seconds, doubling each time. */
 export const delayAfter = (wrong: number): number => (wrong < 5 ? 0 : 30_000 * 2 ** Math.min(wrong - 5, 10));
@@ -108,20 +110,25 @@ export const delayAfter = (wrong: number): number => (wrong < 5 ? 0 : 30_000 * 2
 export type Unlock = { ok: true; phrase: string } | { ok: false; wrong: number; until: number };
 
 export async function checkPin(pin: string): Promise<Unlock> {
-  const tries = await readTries();
-  if (tries.until > Date.now()) return { ok: false, ...tries };
+  const tries = await readTries(), clock = await uptime();
+  if (tries.end && tries.boot !== clock.boot) { // the phone was restarted during a wait: the wait starts again
+    tries.boot = clock.boot; tries.end = clock.ms + delayAfter(tries.wrong);
+    await saveTries(tries);
+  }
+  if (tries.end > clock.ms) return { ok: false, wrong: tries.wrong, until: Date.now() + tries.end - clock.ms };
   const raw = await SecureStore.getItemAsync(VAULT);
   if (!raw) throw new Error('No wallet on this phone');
   // Count the attempt before checking it, so closing the app cannot win a free guess.
   const wrong = tries.wrong + 1;
-  const next = { wrong, until: Date.now() + delayAfter(wrong) };
-  await SecureStore.setItemAsync(TRIES, JSON.stringify(next));
+  const pause = delayAfter(wrong);
+  await saveTries({ wrong, boot: clock.boot, end: pause && clock.ms + pause });
   try {
-    const phrase = await openVault(JSON.parse(raw) as Vault, pin, deriveKey);
+    const phrase = await openVault(JSON.parse(raw) as Vault, pin, deriveKey, bindKey(false));
     await SecureStore.deleteItemAsync(TRIES);
     return { ok: true, phrase };
-  } catch {
-    return { ok: false, ...next };
+  } catch (e) {
+    if (!/Wrong PIN/.test(String(e))) throw e; // the chip's key is gone: only the phrase helps now
+    return { ok: false, wrong, until: pause && Date.now() + pause };
   }
 }
 
@@ -174,6 +181,7 @@ export async function erase() {
   await SecureStore.deleteItemAsync(VAULT);
   await SecureStore.deleteItemAsync(TRIES);
   await dropQuick().catch(() => {});
+  await forgetKey().catch(() => {});
   set({ ...empty, currency: state.currency, ready: true });
 }
 

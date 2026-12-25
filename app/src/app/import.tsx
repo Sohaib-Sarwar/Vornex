@@ -1,4 +1,4 @@
-import { isValidPhrase, normalizePhrase } from '@vornex/core';
+import { isEasyPin, isValidPhrase, normalizePhrase } from '@vornex/core';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
@@ -15,7 +15,7 @@ export default function Import() {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (step === 'pin') return <PinScreen key="a" title="Choose a PIN" note="6 digits" error={error} onDone={(p) => { setPin(p); setError(undefined); setStep('again'); }} />;
+  if (step === 'pin') return <PinScreen key="a" title="Choose a PIN" note="6 digits" error={error} onDone={(p) => { if (isEasyPin(p)) return setError('Too easy to guess. No dates or patterns.'); setPin(p); setError(undefined); setStep('again'); }} />;
   if (step === 'again') {
     return <PinScreen key="b" title="Enter it again" note=" " busy={busy} onDone={async (p) => {
       if (p !== pin) { setError('No match. Try again.'); return setStep('pin'); }

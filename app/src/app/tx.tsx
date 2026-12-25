@@ -9,7 +9,7 @@ import { usd } from '@/lib/money';
 import { linkFor } from '@/lib/relay';
 import { personById, settleLink, short, useStore } from '@/lib/store';
 import { failure } from '@/lib/words';
-import { Avatar, Btn, C, Icon, IMG, Line, T } from '@/ui/kit';
+import { Avatar, Btn, C, Icon, IMG, Line, SwapMark, T } from '@/ui/kit';
 import { left, statusText, useNow, when } from '@/ui/parts';
 import { Header, Page } from '@/ui/screen';
 
@@ -64,8 +64,8 @@ export default function Transaction() {
     <Page light footer={<Btn title="Done" onPress={() => router.dismissTo('/home')} />}>
       <Header light title="Receipt" />
       <View style={{ alignItems: 'center', marginTop: 34 }}>
-        <View>{t.kind === 'swap' ? <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="swap" size={36} /></View> : <Avatar name={t.name} photo={personById(t.personId)?.photo} size={92} />}
-          <View style={{ position: 'absolute', right: -4, bottom: -4, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: C.white, backgroundColor: good ? C.ink : C.grey, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.kind === 'in' ? 'down' : t.status === 'pending' ? 'up' : good ? 'check' : 'back'} size={16} c={C.white} w={2.4} /></View>
+        <View>{t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} size={96} /> : <Avatar name={t.name} photo={personById(t.personId)?.photo} size={92} />}
+          {t.kind !== 'swap' && <View style={{ position: 'absolute', right: -4, bottom: -4, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: C.white, backgroundColor: good ? C.ink : C.grey, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.kind === 'in' ? 'down' : t.status === 'pending' ? 'up' : good ? 'check' : 'back'} size={16} c={C.white} w={2.4} /></View>}
         </View>
         <T size={18} c={C.grey} center style={{ marginTop: 20 }}>{title}</T>
         <T size={t.kind === 'swap' ? 40 : 58} w="m" adjustsFontSizeToFit numberOfLines={1}>{t.kind === 'swap' ? t.get : amount}</T>

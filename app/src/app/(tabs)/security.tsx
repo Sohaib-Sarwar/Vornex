@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Svg, { Line as SvgLine } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePrices } from '@/lib/prices';
 import { lookalike } from '@/lib/demo';
+import { guard, type Guard } from '@/lib/native';
 import { quickReady } from '@/lib/quick';
 import { disableQuick, erase, lock, useStore } from '@/lib/store';
 import { Bg, Btn, C, Icon, IMG, Press, T } from '@/ui/kit';
@@ -27,17 +27,17 @@ export default function Security() {
   const inset = useSafeAreaInsets();
   const top = useTopBar(C.night);
   const s = useStore();
-  const { prices, failed } = usePrices();
+  const [chip, setChip] = useState<Guard | 'none'>('none');
   const [sure, setSure] = useState(false);
   const [finger, setFinger] = useState(false);
-  useEffect(() => { void quickReady().then(setFinger, () => {}); }, []);
+  useEffect(() => { void quickReady().then(setFinger, () => {}); void guard().then(setChip, () => {}); }, []);
   const demo = s.mode === 'demo';
   const checks: [string, string, boolean][] = [
     ['Phrase backed up', demo ? 'Demo' : 'Done', s.backedUp],
     ['PIN lock', demo ? 'Demo' : 'On', !demo],
+    ['Key in secure hardware', demo ? 'Demo' : { strongbox: 'Separate chip', tee: 'On', software: 'Not on this phone', none: '…' }[chip], !demo && (chip === 'strongbox' || chip === 'tee')],
     ['Fake addresses blocked', 'On', true],
     ['Screenshots blocked', 'On', true],
-    ['Live prices', prices ? prices.source : 'None', !!prices && !failed],
   ];
   const good = checks.filter((c) => c[2]).length;
   const real = s.people.find((p) => p.address);

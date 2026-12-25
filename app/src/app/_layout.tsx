@@ -5,8 +5,9 @@ import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { Intro } from '@/ui/intro';
 import { C } from '@/ui/kit';
 import { setPending, usePending } from '@/lib/pending';
 import { lock, refresh, start, useStore } from '@/lib/store';
@@ -17,10 +18,10 @@ const LOCK_AFTER = 60_000;
 export default function Layout() {
   const [fonts, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
   const { ready, mode, locked } = useStore();
+  const [intro, setIntro] = useState(true);
   const loaded = ready && (fonts || !!fontError);
 
   useEffect(() => { void start(); }, []);
-  useEffect(() => { if (loaded) SplashScreen.hide(); }, [loaded]);
   useEffect(() => {
     let left = 0;
     const sub = AppState.addEventListener('change', (s) => {
@@ -72,6 +73,7 @@ export default function Layout() {
           <Stack.Screen name="person" />
         </Stack.Protected>
       </Stack>
+      {intro && <Intro onShown={() => SplashScreen.hide()} onDone={() => setIntro(false)} />}
     </>
   );
 }

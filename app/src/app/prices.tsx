@@ -54,7 +54,8 @@ function Converter() {
     setPick(null);
   };
   const chip = (side: 'from' | 'to', u: Unit, dark: boolean) => (
-    <Press accessibilityLabel={`${side === 'from' ? 'From' : 'To'} ${unitName(u)}. Change`} onPress={() => setPick(side)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 46, borderRadius: 23, paddingLeft: 18, paddingRight: 14, backgroundColor: dark ? 'rgba(255,255,255,0.16)' : C.mist }}>
+    <Press accessibilityLabel={`${side === 'from' ? 'From' : 'To'} ${unitName(u)}. Change`} onPress={() => setPick(side)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 46, borderRadius: 23, paddingLeft: u === 'usdc' || u === 'eth' || u === 'btc' ? 7 : 18, paddingRight: 14, backgroundColor: dark ? 'rgba(255,255,255,0.16)' : C.mist }}>
+      {(u === 'usdc' || u === 'eth' || u === 'btc') && <CoinMark c={u} size={32} />}
       <T size={16} w="s" c={dark ? C.white : C.ink}>{unitName(u)}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={14} c={dark ? C.white : C.ink} w={2.4} /></View>
     </Press>
   );

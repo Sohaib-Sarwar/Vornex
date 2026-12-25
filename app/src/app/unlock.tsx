@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { unlock, unlockQuick, useStore } from '@/lib/store';
+import { erase, unlock, unlockQuick, useStore } from '@/lib/store';
+import { C, Press, T } from '@/ui/kit';
 import { PinScreen } from '@/ui/pin';
+
+const OPENED = Date.now();
 
 export default function Unlock() {
   const { quick } = useStore();
@@ -9,7 +12,12 @@ export default function Unlock() {
     const r = await unlockQuick();
     if (r === 'gone') setS({ error: 'Fingerprints changed. Use your PIN.' });
   };
-  useEffect(() => { if (quick) void finger(); }, []);
+  const [sure, setSure] = useState(false);
+  useEffect(() => {
+    if (!quick) return;
+    const t = setTimeout(() => void finger(), Math.max(0, OPENED + 1900 - Date.now())); // after the opening, when the app has just started
+    return () => clearTimeout(t);
+  }, []);
   const go = async (pin: string) => {
     setS({ busy: true });
     await new Promise((r) => setTimeout(r, 50)); // let the screen update before the PIN check
@@ -17,8 +25,11 @@ export default function Unlock() {
       const r = await unlock(pin);
       if (!r.ok) setS({ error: r.wrong < 4 ? 'Wrong PIN. Try again.' : 'Wrong PIN. The next one may lock the app.', until: r.until });
     } catch {
-      setS({ error: 'Couldn’t open this wallet.' });
+      setS({ error: 'This phone lost its key. Use your 12 words.' });
     }
   };
-  return <PinScreen back={false} title="Enter your PIN" note=" " onDone={go} onFinger={quick ? finger : undefined} {...s} />;
+  return <PinScreen back={false} title="Enter your PIN" note=" " onDone={go} onFinger={quick ? finger : undefined} {...s} below={
+    <Press accessibilityLabel={sure ? 'Remove and restore' : 'Forgot your PIN?'} onPress={() => (sure ? void erase() : setSure(true))} style={{ minHeight: 48, justifyContent: 'center' }}>
+      <T size={15} w="m" c={sure ? '#FFC9C2' : C.steel} center>{sure ? 'Have your 12 words? Tap to remove this wallet and restore it.' : 'Forgot your PIN?'}</T>
+    </Press>} />;
 }

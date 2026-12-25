@@ -14,7 +14,7 @@
 - [x] Demonstration video, README clips and architecture diagram
 
 ## Waiting for a key or test coins
-- [ ] Online AI answers: add `GROQ_API_KEY` in Vercel
+- [x] Online AI answers
 - [ ] Real test payments: send test ETH to the relayer, then run `node tools/go-live.ts` and add `RELAYER_PRIVATE_KEY` in Vercel
 
 ## Submission

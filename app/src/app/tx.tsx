@@ -10,7 +10,7 @@ import { linkFor } from '@/lib/relay';
 import { personById, settleLink, short, useStore } from '@/lib/store';
 import { failure } from '@/lib/words';
 import { Avatar, Badged, Btn, C, IconBtn, IMG, Line, SwapMark, T } from '@/ui/kit';
-import { left, netOf, statusText, sumOf, useNow, when } from '@/ui/parts';
+import { netOf, statusText, sumOf, useNow, when } from '@/ui/parts';
 import { Header, Page } from '@/ui/screen';
 
 export default function Transaction() {
@@ -51,8 +51,8 @@ export default function Transaction() {
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Image source={IMG.stand} contentFit="contain" style={{ width: '112%', aspectRatio: 1.32, alignSelf: 'center' }} />
           <T size={52} w="m" center adjustsFontSizeToFit numberOfLines={1}>{amount}</T>
-          <T size={22} w="m" center style={{ marginTop: 6 }}>{fresh ? 'Ready' : 'Waiting'} for {t.name}</T>
-          <T size={16} c={C.grey} center style={{ marginTop: 8, paddingHorizontal: 10 }}>{over ? 'Not claimed in time.' : `First to open it gets the money. Expires in ${left(t.expiresAt!, now)}.`}</T>
+          <T size={22} w="m" center style={{ marginTop: 6 }}>{fresh ? `Ready for ${t.name}` : `Sent to ${t.name} by link`}</T>
+          <T size={16} c={C.grey} center style={{ marginTop: 8, paddingHorizontal: 10 }}>{over ? `${t.name} didn’t open the link in time.` : `${t.name} opens the link to get the money. If nobody does, it comes back to you.`}</T>
         </View>
       </Page>
     );

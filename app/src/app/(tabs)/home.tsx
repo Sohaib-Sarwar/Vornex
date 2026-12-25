@@ -7,8 +7,8 @@ import { usdParts } from '@/lib/money';
 import { refreshPrices } from '@/lib/prices';
 import { COIN_IDS } from '@/lib/coins';
 import { refresh, setCurrency, short, useStore } from '@/lib/store';
-import { Avatar, Bg, Btn, C, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
-import { CoinRow, Section, Ticket, useTotal } from '@/ui/parts';
+import { Avatar, Bg, C, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
+import { CoinRow, Section, useTotal } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 import { Clock, useTopBar } from '@/ui/screen';
 
@@ -23,10 +23,14 @@ export default function Home() {
   const { total } = useTotal();
   const balance = total ?? BigInt(s.usdc);
   const { whole, cents } = usdParts(balance);
-  const waiting = s.txs.find((t) => t.status === 'waiting');
+  // As many coins as fit between the heading and the bar, sharing the space so none is left empty.
+  const [height, setHeight] = useState(0), [sheetTop, setSheetTop] = useState(0), [assetsTop, setAssetsTop] = useState(0), [listTop, setListTop] = useState(0);
+  const room = listTop ? height - sheetTop - assetsTop - listTop - inset.bottom - 92 : 0;
+  const rows = Math.min(COIN_IDS.length, Math.max(3, Math.floor(room / 60)));
+  const rowHeight = Math.min(76, Math.max(60, room / rows));
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.white }}>
+    <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: C.white }}>
       <Clock />
       <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}
         refreshControl={<RefreshControl refreshing={pulling} tintColor={C.white} progressViewOffset={inset.top} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), refreshPrices()]); setPulling(false); }} />}>
@@ -53,10 +57,9 @@ export default function Home() {
             <PillBtn title="Send" n="up" light onPress={() => router.push('/send')} />
             <PillBtn title="Receive" n="down" onPress={() => router.push('/receive')} />
           </View>
-          {waiting && <View style={{ marginTop: 16 }}><Ticket t={waiting} /></View>}
         </View>
 
-        <View style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 20 }}>
+        <View onLayout={(e) => setSheetTop(e.nativeEvent.layout.y)} style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14 }}>
             {s.people.map((p) => (
               <Press key={p.id} accessibilityLabel={`Send to ${p.name}`} onPress={() => router.push({ pathname: '/send', params: { person: p.id } })} style={{ width: 76, alignItems: 'center', gap: 7 }}>
@@ -68,10 +71,9 @@ export default function Home() {
             </Press>
           </ScrollView>
 
-          <View style={{ paddingHorizontal: 22 }}>
+          <View onLayout={(e) => setAssetsTop(e.nativeEvent.layout.y)} style={{ paddingHorizontal: 22 }}>
             <View style={{ marginTop: 10, marginBottom: 4 }}><Section title="Assets" action="Swap" strong onPress={() => router.push('/swap')} /></View>
-            {COIN_IDS.slice(0, 3).map((c) => <CoinRow key={c} c={c} />)}
-            <Btn kind="plain" title={`All ${COIN_IDS.length} coins`} onPress={() => router.navigate('/assets')} />
+            <View onLayout={(e) => setListTop(e.nativeEvent.layout.y)}>{COIN_IDS.slice(0, rows).map((c) => <CoinRow key={c} c={c} h={rowHeight} />)}</View>
           </View>
         </View>
       </ScrollView>

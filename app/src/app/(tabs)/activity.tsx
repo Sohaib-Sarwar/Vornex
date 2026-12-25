@@ -7,7 +7,7 @@ import { C, Press, T } from '@/ui/kit';
 import { TxRow } from '@/ui/parts';
 import { Clock, useTopBar } from '@/ui/screen';
 
-const FILTERS: [string, (t: Tx) => boolean][] = [['All', () => true], ['Sent', (t) => t.kind === 'out' || t.kind === 'link'], ['Received', (t) => t.kind === 'in'], ['Waiting', (t) => t.status === 'waiting']];
+const FILTERS: [string, (t: Tx) => boolean][] = [['All', () => true], ['Sent', (t) => t.kind === 'out' || t.kind === 'link'], ['Received', (t) => t.kind === 'in']];
 export default function Activity() {
   const inset = useSafeAreaInsets();
   const top = useTopBar(C.white);

@@ -31,7 +31,7 @@ export function useNow(every = 30_000) {
 }
 
 export const STATUS: Record<Tx['status'], string> = {
-  pending: 'Sending', complete: 'Sent', failed: 'Failed', waiting: 'Waiting', claimed: 'Claimed', cancelled: 'Cancelled', returned: 'Returned',
+  pending: 'Sending', complete: 'Sent', failed: 'Failed', waiting: 'Sent by link', claimed: 'Sent by link', cancelled: 'Cancelled', returned: 'Returned',
 };
 export const statusText = (t: Tx) => (t.kind === 'in' ? 'Received' : t.kind === 'swap' && t.status !== 'failed' ? (t.status === 'pending' ? 'Swapping' : 'Swapped') : STATUS[t.status]);
 
@@ -48,31 +48,11 @@ export function TxRow({ t }: { t: Tx }) {
       {t.kind === 'swap' ? <SwapMark pay={t.pay} get={t.get} /> : <Badged c={t.coin ?? 'usdc'} size={48}><Avatar name={t.name} photo={personById(t.personId)?.photo} /></Badged>}
       <View style={{ flex: 1 }}>
         <T size={17} w="m" numberOfLines={1}>{t.name}</T>
-        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)}{t.status === 'waiting' ? '' : ` ${when(t.at)}`}</T>
+        <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)} {when(t.at)}</T>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <T size={17} w="m" c={back ? C.grey : C.ink}>{t.kind === 'in' || t.kind === 'swap' ? '+' : ''}{amount}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><NetMark n={netOf(t)} size={14} /><T size={14} c={C.grey}>{NETS[netOf(t)].name}</T></View>
-      </View>
-    </Press>
-  );
-}
-
-/** A strip of brushed metal that stands for money that has been sent but not picked up yet. */
-export function Ticket({ t }: { t: Tx }) {
-  const now = useNow();
-  return (
-    <Press onPress={() => router.push({ pathname: '/tx', params: { id: t.id } })} accessibilityLabel={`${usd(BigInt(t.amount))} waiting for ${t.name} to claim. Returns in ${left(t.expiresAt ?? now, now)}`}
-      style={{ minHeight: 92, borderRadius: 22, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
-      <Image source={IMG.metal} style={StyleSheet.absoluteFill} contentFit="fill" />
-      <View style={{ flex: 1, paddingHorizontal: 20 }}>
-        <T size={14} c="#343C49" numberOfLines={1}>Waiting for {t.name}</T>
-        <T size={26} w="s">{usd(BigInt(t.amount))}</T>
-      </View>
-      <View style={{ width: 0, alignSelf: 'stretch', marginVertical: -12, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(10,13,20,0.3)' }} />
-      <View style={{ width: 116, paddingHorizontal: 16 }}>
-        <T size={14} c="#343C49">Returns in</T>
-        <T size={19} w="s" numberOfLines={1}>{left(t.expiresAt ?? now, now)}</T>
       </View>
     </Press>
   );
@@ -98,12 +78,12 @@ export function useTotal(): { total: bigint | null; change: number | null } {
 }
 
 /** A coin, the network it is on, its live price, and how much this wallet has. */
-export function CoinRow({ c }: { c: Coin }) {
+export function CoinRow({ c, h = 64 }: { c: Coin; h?: number }) {
   const s = useStore(), { prices } = usePrices();
   const q = prices?.coins[c], units = balanceOf(s, c);
   const steady = q?.change == null || Math.abs(q.change) < 0.005;
   return (
-    <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64 }}>
+    <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: h }}>
       <CoinOn c={c} size={44} />
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={17} w="s">{COINS[c].symbol}</T><View style={{ borderRadius: 8, backgroundColor: C.mist, paddingHorizontal: 7 }}><T size={12} w="m" c={C.grey}>{NETS[COINS[c].net].name}</T></View></View>

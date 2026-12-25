@@ -49,3 +49,9 @@ export function Page({ children, footer, light, img, scroll = true }: { children
     </KeyboardAvoidingView>
   );
 }
+
+/** The white sheet that rises over a dark header and fills the rest of the page. */
+export function Rise({ children }: { children: ReactNode }) {
+  const { bottom } = useSafeAreaInsets();
+  return <View style={{ flex: 1, marginTop: 20, marginHorizontal: -22, marginBottom: -24, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingHorizontal: 22, paddingTop: 18, paddingBottom: bottom + 18 }}>{children}</View>;
+}

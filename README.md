@@ -29,7 +29,7 @@
 
 <a href="https://vornexapp.vercel.app/#demo"><img src="docs/art/cover.png" alt="Vornex demonstration video: click to play" width="900" /></a>
 
-<sub>▶ Click for the narrated demonstration. It uses a sample account on public test networks.</sub>
+<sub>▶ Click for the narrated demonstration. It uses a sample account on public test networks, and a synthetic voice.</sub>
 
 <p><a href="https://vornexapp.vercel.app"><strong>Website</strong></a> · <a href="https://vornexapp.vercel.app/#demo"><strong>Demonstration</strong></a> · <a href="https://vornexapp.vercel.app/download"><strong>Android app</strong></a> · <a href="web/static/docs/vornex-brochure.pdf"><strong>Brochure</strong></a></p>
 

@@ -7,7 +7,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { sha512 } from "../core/node_modules/@noble/hashes/sha2.js";
 import { accountFromPhrase, createRecoveryPhrase, otherAddresses, otherKeys, seedFromPhrase } from "../core/src/index.ts";
 
-export const PEOPLE = ["ammi", "bilal", "hira", "usman", "sana", "hamza"];
+export const PEOPLE = ["mom", "bilal", "hira", "usman", "sana", "hamza"];
 const env = new URL("../.env", import.meta.url);
 export const phraseFromEnv = () => /^SHOWCASE_PHRASE="?([a-z ]+)"?$/m.exec(readFileSync(env, "utf8"))?.[1];
 export const othersOf = (phrase: string, i: number) => {

@@ -10,7 +10,7 @@ export const LINES = {
   how2: 'Our server pays the network fee, and can’t change a thing.',
   how3: 'A smart contract holds the money, and pays only the wallet that claims it.',
   back: 'Not claimed? It comes back to you.',
-  scam: 'This address looks like Ammi’s. It isn’t. Vornex stops it before you pay.',
+  scam: 'This address looks like Mom’s. It isn’t. Vornex stops it before you pay.',
   receive: 'To receive, choose the coin and its network. Vornex makes the right code.',
   swap: 'Swap dollars for Ether, at the live price.',
   key1: 'So where is your key? It is locked with your PIN,',

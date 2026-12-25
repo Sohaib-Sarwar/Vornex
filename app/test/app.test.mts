@@ -115,23 +115,23 @@ test('activity: money in and out, without returned links and swaps', () => {
   assert.equal(swapped(txs), 100);
 });
 test('helper drafts only what was typed, for a saved person', () => {
-  assert.deepEqual(readLocally('please send 20 to ammi', ['Ammi', 'Bilal']), { contactName: 'Ammi', amount: 20_000_000n });
-  assert.equal(readLocally('send 20 to Zain', ['Ammi']), null);
-  assert.equal(readLocally('how much did 20 cost Ammi', ['Ammi']), null);
+  assert.deepEqual(readLocally('please send 20 to mom', ['Mom', 'Bilal']), { contactName: 'Mom', amount: 20_000_000n });
+  assert.equal(readLocally('send 20 to Zain', ['Mom']), null);
+  assert.equal(readLocally('how much did 20 cost Mom', ['Mom']), null);
 });
 const nobody = { people: [], usdc: 100_000_000n, prices: null, currency: 'PKR' as const };
 test('helper works figures out itself, from live rates', async () => {
-  const me = { ...nobody, people: [{ name: 'Ammi', address: ME }], prices: fromCoinbase(coinbase, 1) };
+  const me = { ...nobody, people: [{ name: 'Mom', address: ME }], prices: fromCoinbase(coinbase, 1) };
   const ask = async () => { throw new Error('the AI must not be asked'); };
   assert.deepEqual((await answer('how much is 100 dollars in rupees?', me, ask)).figure, ['27,657.00 PKR', '100.00 USD']);
   assert.deepEqual((await answer('1,000 usd to pkr', me, ask)).figure, ['276,570.00 PKR', '1,000.00 USD']);
   assert.match((await answer('price of bitcoin', me, ask)).figure![1], /^1 BTC$/);
   assert.match((await answer('Dollar rate', me, ask)).figure![0], /PKR$/);
   assert.deepEqual((await answer('what is my balance', me, ask)).figure, ['$100.00', '27,657.00 PKR']);
-  assert.deepEqual((await answer('Send money', me, ask)).next, ['Send 20 to Ammi']);
-  assert.equal((await answer('send to ammi', me, ask)).next![0], 'Send 20 to Ammi');
-  assert.match((await answer('send 500 to ammi', me, ask)).text, /You have \$100/);
-  assert.equal((await answer('send 20 to ammi', me, ask)).draft?.amount, 20_000_000n);
+  assert.deepEqual((await answer('Send money', me, ask)).next, ['Send 20 to Mom']);
+  assert.equal((await answer('send to mom', me, ask)).next![0], 'Send 20 to Mom');
+  assert.match((await answer('send 500 to mom', me, ask)).text, /You have \$100/);
+  assert.equal((await answer('send 20 to mom', me, ask)).draft?.amount, 20_000_000n);
 });
 test('helper understands rupees, coins, first names and questions about the past', async () => {
   const now = Date.now(), prices = fromCoinbase(coinbase, 1), zero = { usdc: 0n, usdt: 0n, eth1: 0n, btc: 0n, bnb: 0n, sol: 0n, trx: 0n, eth: 0n };
@@ -159,10 +159,10 @@ test('helper understands rupees, coins, first names and questions about the past
 test('helper checks an address on the phone and never sends it away', async () => {
   let asked = 0;
   const ask = async () => { asked++; return { text: 'hi' }; };
-  const me = { ...nobody, people: [{ name: 'Ammi', address: ME }] };
+  const me = { ...nobody, people: [{ name: 'Mom', address: ME }] };
   assert.equal((await answer(`is ${ME} safe?`, me, ask)).tone, 'good');
   const { lookalike } = await import('../src/lib/demo.ts');
-  assert.match((await answer(lookalike(ME), me, ask)).text, /Don’t pay it.*Ammi/);
+  assert.match((await answer(lookalike(ME), me, ask)).text, /Don’t pay it.*Mom/);
   assert.equal((await answer(USDC, me, ask)).go?.[2]?.to, USDC);
   assert.equal((await answer(`0x${'1'.repeat(64)}`, me, ask)).tone, 'stop');
   assert.equal(asked, 0);

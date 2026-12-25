@@ -67,6 +67,6 @@ if (!code || code === "0x") {
 if (money < 15_000_000n) console.log("The wallet needs 15 test USDC for the payments. Skipped.");
 else {
   await pay("me", "bilal", 3.5); await pay("me", "hira", 2.25); await pay("me", "sana", 1.75);
-  await pay("bilal", "me", 1.2); await link(2, 24n, "ammi"); await pay("sana", "me", 0.85); await link(1.5, 168n);
+  await pay("bilal", "me", 1.2); await link(2, 24n, "mom"); await pay("sana", "me", 0.85); await link(1.5, 168n);
 }
 if (log.length && !RPC.includes("127.0.0.1")) writeFileSync(new URL("../docs/transactions.json", import.meta.url), `${JSON.stringify({ escrow, network: "Base Sepolia", at: new Date().toISOString(), transactions: log }, null, 2)}\n`);

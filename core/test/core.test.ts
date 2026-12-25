@@ -110,7 +110,7 @@ describe("risk rules", () => {
 });
 
 describe("assistant boundary", () => {
-  const contacts = ["Ammi", "Ali"];
+  const contacts = ["Mom", "Ali"];
   it("sends rule codes only", () => {
     const text = explanationRequest([{ code: "LOOKALIKE_ADDRESS", level: "block" }], "ur");
     assert.deepEqual(JSON.parse(text), { language: "ur", findings: [{ code: "LOOKALIKE_ADDRESS", level: "block" }] });
@@ -118,18 +118,18 @@ describe("assistant boundary", () => {
   it("refuses text containing a phrase, key or address", () => {
     assert.ok(containsSecret(`please help, my words are ${PHRASE} thanks`));
     assert.ok(containsSecret(`send to ${BOB}`) && containsSecret("ab".repeat(32)));
-    assert.equal(containsSecret("send 20 to Ammi for groceries please"), false);
+    assert.equal(containsSecret("send 20 to Mom for groceries please"), false);
   });
   it("accepts a faithful draft", () => {
-    assert.deepEqual(parseSendDraft("send 20.5 to ammi", '{"contact":"Ammi","amount":"20.5"}', contacts),
-      { contactName: "Ammi", amount: 20_500_000n });
+    assert.deepEqual(parseSendDraft("send 20.5 to mom", '{"contact":"Mom","amount":"20.5"}', contacts),
+      { contactName: "Mom", amount: 20_500_000n });
   });
   it("rejects anything the user did not type", () => {
-    const text = "send 20 to Ammi";
+    const text = "send 20 to Mom";
     for (const output of [
-      '{"contact":"Ali","amount":"20"}', '{"contact":"Ammi","amount":"200"}', '{"contact":"Ammi","amount":"-20"}',
-      '{"contact":"Ammi","amount":20}', '{"contact":"Hacker","amount":"20"}', "null", "not json",
+      '{"contact":"Ali","amount":"20"}', '{"contact":"Mom","amount":"200"}', '{"contact":"Mom","amount":"-20"}',
+      '{"contact":"Mom","amount":20}', '{"contact":"Hacker","amount":"20"}', "null", "not json",
     ]) assert.equal(parseSendDraft(text, output, contacts), null, output);
-    assert.equal(parseSendDraft("send 0 to Ammi", '{"contact":"Ammi","amount":"0"}', contacts), null);
+    assert.equal(parseSendDraft("send 0 to Mom", '{"contact":"Mom","amount":"0"}', contacts), null);
   });
 });

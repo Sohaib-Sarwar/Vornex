@@ -31,7 +31,7 @@ export const IMG = {
   stand: require('../../assets/img/stand.webp') as ImageSource,
 };
 const PHOTO: Record<string, ImageSource> = {
-  ammi: require('../../assets/people/ammi.webp'), bilal: require('../../assets/people/bilal.webp'),
+  mom: require('../../assets/people/mom.webp'), bilal: require('../../assets/people/bilal.webp'),
   hira: require('../../assets/people/hira.webp'), usman: require('../../assets/people/usman.webp'),
   sana: require('../../assets/people/sana.webp'), hamza: require('../../assets/people/hamza.webp'),
   dada: require('../../assets/people/dada.webp'), me: require('../../assets/people/me.webp'),

@@ -23,7 +23,7 @@ export const DEMO_BTC = 400_000n;
 export const DEMO_MORE = { usdt: '412500000', bnb: '350000000000000000', sol: '2400000000', trx: '1860000000', eth1: '45000000000000000' };
 
 export const demoPeople = (): Person[] => [
-  { id: 'ammi', name: 'Ammi', photo: 'ammi', address: demoAddress('ammi'), others: others('ammi') },
+  { id: 'mom', name: 'Mom', photo: 'mom', address: demoAddress('mom'), others: others('mom') },
   { id: 'bilal', name: 'Bilal', photo: 'bilal', address: demoAddress('bilal'), others: others('bilal') },
   { id: 'hira', name: 'Hira', photo: 'hira', address: demoAddress('hira'), others: others('hira') },
   { id: 'usman', name: 'Usman', photo: 'usman', address: demoAddress('usman'), others: others('usman') },
@@ -35,7 +35,7 @@ export const demoPeople = (): Person[] => [
 const H = 3_600_000;
 const D = 24 * H;
 /** Raised whenever the sample changes, so a phone with an older one starts it again. */
-export const SAMPLE = 4;
+export const SAMPLE = 5;
 export const demoSaved = (): Saved[] => [{ id: 's1', label: 'Freelance pay', coin: 'usdt', amount: '0' }, { id: 's2', label: 'Rent share', coin: 'usdc', amount: '150000000' }];
 /** Sample history. It carries no transaction hashes, because none of it is on the blockchain. */
 export const demoTxs = (now: number): Tx[] => {

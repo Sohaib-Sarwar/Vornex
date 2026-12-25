@@ -28,7 +28,7 @@ export interface SendDraft {
 }
 
 /**
- * Check a model's reading of e.g. "send 20 to Ammi". The name must be a saved contact and both
+ * Check a model's reading of e.g. "send 20 to Mom". The name must be a saved contact and both
  * the name and the number must appear in what the user typed, so the model cannot invent either.
  */
 export function parseSendDraft(userText: string, modelOutput: string, contacts: readonly string[]): SendDraft | null {

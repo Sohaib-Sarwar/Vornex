@@ -100,7 +100,7 @@ function checkAddress(raw: string, people: Known[]): Reply {
   return { text: 'Not one of your people. Call the person and compare it before you pay.', go };
 }
 
-/** Reads “send 20 to Ammi”. Only a saved person and an amount in dollars count, both as typed. */
+/** Reads “send 20 to Mom”. Only a saved person and an amount in dollars count, both as typed. */
 export function readLocally(text: string, contacts: readonly string[]): SendDraft | null {
   const { numbers, units } = readMoney(text), who = named(text, contacts);
   if (!SEND.test(text) || NOT_ORDER.test(text) || numbers.length !== 1 || who.length !== 1 || units.some((u) => u !== 'USD' && u !== 'usdc')) return null;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vornex: send money home with just a link</title>
-<meta name="description" content="A self-custody Android wallet for remittances. Send test USDC by link, address or QR code.">
+<meta name="description" content="A self-custody Android wallet for remittances. Send money by link, address or QR code.">
 <meta name="theme-color" content="#06080d">
 <meta property="og:title" content="Vornex"><meta property="og:description" content="Send money home with just a link."><meta property="og:image" content="https://vornex-wallet.vercel.app/img/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon.webp"><link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -14,26 +14,27 @@
 <header class="hero">
   <nav class="wrap" aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 32 54l8.200-14.400M46.600 28.500 56 12M56 52 32 10l-8.200 14.400M17.400 35.500 8 52"/></svg> Vornex</a>
-    <a class="opt" href="#security">Security</a><a class="opt" href="#film">Film</a><a href="https://github.com/Sohaib-Sarwar/Vornex">GitHub</a>
+    <a class="opt" href="#features">Features</a><a class="opt" href="#security">Security</a><a class="opt" href="#film">Film</a><a href="https://github.com/Sohaib-Sarwar/Vornex">GitHub</a>
   </nav>
   <div class="wrap pitch">
     <h1>Send money home with just a link</h1>
-    <p>Your keys. No fee. Test money for now.</p>
+    <p>Eight coins on six networks. Your keys stay on your phone.</p>
     <div class="row"><a class="btn" id="get" href="https://github.com/Sohaib-Sarwar/Vornex/releases/latest/download/Vornex.apk">Download for Android</a><a class="btn glass" href="#film">Watch the film</a></div>
   </div>
   <div class="phones" aria-hidden="true">
-    <div class="phone"><img src="/shots/send.webp" alt="" width="540" height="1210"></div>
+    <div class="phone"><img src="/shots/assets.webp" alt="" width="540" height="1210"></div>
     <div class="phone"><img src="/shots/home.webp" alt="" width="540" height="1210"></div>
-    <div class="phone"><img src="/shots/swap.webp" alt="" width="540" height="1210"></div>
+    <div class="phone"><img src="/shots/code.webp" alt="" width="540" height="1210"></div>
   </div>
 </header>
 <main>
 <section class="sheet"><div class="wrap">
+  <ul class="nets" aria-label="Networks"><li><img src="/img/marks/base.svg" alt="" width="30" height="30">Base</li><li><img src="/img/marks/eth.svg" alt="" width="30" height="30">Ethereum</li><li><img src="/img/marks/bnb.svg" alt="" width="30" height="30">BNB Chain</li><li><img src="/img/marks/trx.svg" alt="" width="30" height="30">Tron</li><li><img src="/img/marks/sol.svg" alt="" width="30" height="30">Solana</li><li><img src="/img/marks/btc.svg" alt="" width="30" height="30">Bitcoin</li></ul>
   <h2>Three steps</h2>
   <ol class="how">
-    <li><div><h3>Choose a person</h3><p>By name, address or QR code.</p></div><div class="phone"><img src="/shots/people.webp" alt="The list of saved people" loading="lazy"></div></li>
-    <li><div><h3>Share the link</h3><p>The money waits in a contract.</p></div><div class="phone"><img src="/shots/link.webp" alt="A money link for 50 dollars, ready to share" loading="lazy"></div></li>
-    <li><div><h3>They claim it</h3><p>Or it comes back to you.</p></div><div class="phone"><img src="/shots/claimed.webp" alt="A receipt for a claimed payment" loading="lazy"></div></li>
+    <li><div><h3>Choose a person</h3><p>By name, address or QR code.</p></div><div class="phone"><img src="/shots/people.webp" alt="The list of saved people" width="540" height="1210" loading="lazy"></div></li>
+    <li><div><h3>Share the link</h3><p>The money waits in a contract.</p></div><div class="phone"><img src="/shots/link.webp" alt="A 50 dollar payment, ready for Ammi" width="540" height="1210" loading="lazy"></div></li>
+    <li><div><h3>They claim it</h3><p>Or it comes back to you.</p></div><div class="phone"><img src="/shots/claimed.webp" alt="The receipt after Ammi got the money" width="540" height="1210" loading="lazy"></div></li>
   </ol>
   <div class="cost">
     <div><b>6.36%</b><span>Average cost of sending $200</span></div>
@@ -41,23 +42,40 @@
     <div><b>0%</b><span>Vornex’s fee on test payments</span></div>
   </div>
 </div></section>
+<section class="more" id="features"><div class="wrap">
+  <h2>One wallet for all of it</h2>
+  <div class="grid">
+    <article class="wide steel"><div><h3>See what you gained</h3><p>Live prices for eight coins. Green when you’re up, red when you’re down.</p></div><div class="phone"><img src="/shots/assets.webp" alt="Assets with a seven day chart and gains for every coin" width="540" height="1210" loading="lazy"></div></article>
+    <article class="paper"><div><h3>Receive on the right network</h3><p>Pick the coin first. The code follows.</p></div><div class="phone"><img src="/shots/code.webp" alt="A QR code for receiving USDT on Tron" width="540" height="1210" loading="lazy"></div></article>
+    <article class="paper"><div><h3>Swap at the live price</h3><p>You see the least you’ll get before you agree.</p></div><div class="phone"><img src="/shots/swap.webp" alt="Swapping 100 USDC for Ether" width="540" height="1210" loading="lazy"></div></article>
+    <article class="wide black"><div><h3>Easy on the eyes at night</h3><p>A pitch-black mode, and one tap to hide every amount.</p></div><div class="phone"><img src="/shots/dark.webp" alt="The home screen in dark mode" width="540" height="1210" loading="lazy"></div></article>
+  </div>
+</div></section>
 <section class="safe" id="security"><div class="wrap">
   <div>
     <h2>It stops a scam before you pay</h2>
-    <dl>
-      <div><dt>Fake addresses</dt><dd>Blocked on your phone.</dd></div>
-      <div><dt>Your keys</dt><dd>Never leave your phone.</dd></div>
-      <div><dt>Fingerprint</dt><dd>Held by secure hardware.</dd></div>
-      <div><dt>Money links</dt><dd>Nobody else can redirect them.</dd></div>
-    </dl>
+    <p class="lead">Fake addresses copy the start and end of a real one. Vornex checks the middle.</p>
   </div>
-  <div class="phone"><img src="/shots/stopped.webp" alt="Vornex blocking a fake copy of a saved address" loading="lazy"></div>
+  <div class="phone"><img src="/shots/stopped.webp" alt="Vornex blocking a fake copy of a saved address" width="540" height="1210" loading="lazy"></div>
+</div></section>
+<section class="key"><div class="wrap">
+  <h2>Where your key is kept</h2>
+  <ol>
+    <li><h3>Your PIN</h3><p>Stretched with scrypt, so every guess takes time and memory.</p></li>
+    <li><h3>Your phone’s security chip</h3><p>Holds a second key that can’t be copied out. On a Galaxy S24 Ultra that is Knox Vault.</p></li>
+    <li><h3>AES-256-GCM</h3><p>Locks your key with both, and notices any change.</p></li>
+  </ol>
+  <p class="quiet">Lost your phone? Your 12 words bring the wallet back.</p>
 </div></section>
 <section class="film" id="film"><div class="wrap">
   <h2>See it work</h2>
   <video controls preload="none" playsinline poster="/img/cover.jpg"><source src="/film/vornex.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/film/vornex.vtt"></video>
-  <div class="docs"><a class="btn glass" href="/docs/vornex-brochure.pdf">Brochure</a><a class="btn glass" href="https://github.com/Sohaib-Sarwar/Vornex">Source code</a></div>
+</div></section>
+<section class="get"><div class="wrap">
+  <div><h2>Try it on your phone</h2><p class="lead">Open Sohaib’s account to look around, or make your own wallet.</p>
+  <div class="row"><a class="btn" href="https://github.com/Sohaib-Sarwar/Vornex/releases/latest/download/Vornex.apk">Download for Android</a><a class="btn glass" href="/docs/vornex-brochure.pdf">Brochure</a><a class="btn glass" href="https://github.com/Sohaib-Sarwar/Vornex">Source code</a></div></div>
+  <img class="qr" src="/img/marks/qr.svg" alt="QR code for this page" width="220" height="220" loading="lazy">
 </div></section>
 </main>
-<footer><div class="wrap"><span>Vornex runs on Base Sepolia with test money. It has no real value.</span><span>CS-484 Information Security, NUST SEECS</span></div></footer>
+<footer><div class="wrap"><span>Vornex runs on public test networks. Its money has no real value.</span><span>CS-484 Information Security, NUST SEECS</span></div></footer>
 </body></html>

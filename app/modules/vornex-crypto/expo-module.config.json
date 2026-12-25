@@ -1,0 +1,1 @@
+{ "platforms": ["android"], "android": { "modules": ["app.vornex.crypto.VornexCryptoModule"] } }

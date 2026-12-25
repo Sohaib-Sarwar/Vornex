@@ -1,0 +1,28 @@
+node_modules/
+artifacts/
+cache/
+types/
+dist/
+.expo/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.apk
+*.aab
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.lot
+docs/*.lof
+
+# Signing key of the Android app. Never commit it.
+credentials/
+credentials.json
+.vercel/
+
+# Coursework files that name the group. Kept out of the public repository.
+docs/private/
+film/work/

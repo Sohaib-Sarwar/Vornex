@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { test } from 'node:test';
+
+// The app's bundler knows this name; plain Node has to be told.
+registerHooks({ resolve: (s, c, next) => next(s === '@vornex/core' ? new URL('../../core/src/index.ts', import.meta.url).href : s, c) });
+const { CODES, CURRENCIES, convert, fromCoinbase, fromGecko, loadPrices, showUnit, GECKO } = await import('../src/lib/rates.ts');
+const { group, parseAmount, pressKey, usd } = await import('../src/lib/money.ts');
+const { paymentUri, readCode } = await import('../src/lib/code.ts');
+const { fromUnits, marketQuote, minimumOut, toUnits } = await import('../src/lib/swap.ts');
+const { claimFrom } = await import('../src/lib/pending.ts');
+const { answer, readLocally } = await import('../src/lib/helper.ts');
+
+const fiat = { ...Object.fromEntries(CODES.map((c) => [c.toLowerCase(), CURRENCIES[c][3]])), usd: 0.9998, pkr: 276.5 };
+const gecko = { 'usd-coin': { ...fiat, usd_24h_change: 0, last_updated_at: 1_798_204_694 }, ethereum: { usd: 1585.82, usd_24h_change: 1.01 }, bitcoin: { usd: 49555, usd_24h_change: -1.97 } };
+const coinbase = { data: { rates: { ...Object.fromEntries(CODES.map((c) => [c, String(CURRENCIES[c][3])])), PKR: '276.57', ETH: '0.000631588', BTC: '0.0000202121', USDC: '1' } } };
+const ME = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
+const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
+
+test('CoinGecko answer is read, with rupees per dollar', () => {
+  const p = fromGecko(gecko);
+  assert.equal(p.source, 'CoinGecko');
+  assert.ok(Math.abs(p.fiat.PKR - 276.555) < 0.01);
+  assert.equal(p.coins.btc.change, -1.97);
+});
+test('Coinbase answer is read and prices are turned the right way up', () => {
+  const p = fromCoinbase(coinbase, 5);
+  assert.equal(Math.round(p.coins.eth.usd), 1583);
+  assert.equal(p.coins.eth.change, null);
+});
+test('falls back to Coinbase, and fails only when both fail', async () => {
+  const p = await loadPrices(async (u) => { if (u === GECKO) throw new Error('429'); return coinbase; }, () => 1);
+  assert.equal(p.source, 'Coinbase');
+  await assert.rejects(loadPrices(async () => { throw new Error('offline'); }, () => 1));
+});
+test('implausible, missing or hostile prices are refused', () => {
+  for (const pkr of [0, -5, 27650, Number.NaN, '1e999', null]) assert.throws(() => fromGecko({ ...gecko, 'usd-coin': { ...gecko['usd-coin'], pkr } }));
+  assert.throws(() => fromGecko({ ...gecko, 'usd-coin': { ...gecko['usd-coin'], usd: 0.5 } }));
+  assert.throws(() => fromGecko({}));
+  assert.throws(() => fromCoinbase({ data: {} }, 1));
+});
+test('money is shown and read exactly', () => {
+  assert.equal(usd(1_284_500_000n), '$1,284.50');
+  assert.equal(usd(9_999n), '$0.00');
+  assert.equal(group('1234567'), '1,234,567');
+  assert.equal(parseAmount('0.29'), 290_000n);
+  assert.equal(parseAmount('1.234'), null);
+  assert.equal(parseAmount('.'), null);
+});
+test('keypad never builds an impossible amount', () => {
+  const type = (keys: string) => [...keys].reduce((a, k) => pressKey(a, k), '0');
+  assert.equal(type('050.255'), '50.25');
+  assert.equal(type('1..5'), '1.5');
+  assert.equal(type('9999999'), '999999');
+  assert.equal(type('5<<<'), '0');
+});
+test('QR codes: address, payment request, money link', () => {
+  assert.deepEqual(readCode(` ${ME}\n`, 84532), { kind: 'address', address: ME });
+  assert.deepEqual(readCode(`ethereum:${ME}@84532`, 84532), { kind: 'address', address: ME });
+  assert.deepEqual(readCode(paymentUri(USDC, 84532, ME, 12_500_000n), 84532), { kind: 'payment', token: USDC, to: ME, amount: 12_500_000n });
+  const link = `https://vornex-wallet.vercel.app/claim#${'ab'.repeat(32)}.${'cd'.repeat(32)}`;
+  assert.equal(readCode(link, 84532).kind, 'claim');
+});
+test('QR codes: wrong network, bad checksum, secrets and junk are refused', () => {
+  const why = (t: string) => { const c = readCode(t, 84532); return c.kind === 'problem' ? c.reason : c.kind; };
+  assert.equal(why(`ethereum:${ME}@1`), 'network');
+  assert.equal(why(ME.replace('C8', 'c8')), 'checksum');
+  assert.equal(why('test test test test test test test test test test test junk'), 'secret');
+  assert.equal(why(`0x${'1'.repeat(64)}`), 'secret');
+  assert.equal(why('https://example.com'), 'unknown');
+  assert.equal(why(`ethereum:${USDC}@84532/approve?address=${ME}&uint256=5`), 'unknown');
+  assert.equal(why(`ethereum:${USDC}@84532/transfer?address=${ME}&uint256=-5`), 'unknown');
+});
+test('helper drafts only what was typed, for a saved person', () => {
+  assert.deepEqual(readLocally('please send 20 to ammi', ['Ammi', 'Bilal']), { contactName: 'Ammi', amount: 20_000_000n });
+  assert.equal(readLocally('send 20 to Zain', ['Ammi']), null);
+  assert.equal(readLocally('how much did 20 cost Ammi', ['Ammi']), null);
+});
+test('helper never passes a secret to the model, and works when it is down', async () => {
+  let asked = 0;
+  const ask = async () => { asked++; throw new Error('down'); };
+  assert.match((await answer('my words are test test test test test test test test test test test junk', [], ask)).text, /haven’t read it/);
+  assert.equal(asked, 0);
+  assert.match((await answer('tell me a joke', [], ask)).text, /I can help/);
+  assert.equal(asked, 1);
+});
+
+test('converter goes both ways, between money and coins', () => {
+  const p = fromCoinbase(coinbase, 1);
+  assert.equal(showUnit(convert(100, 'USD', 'PKR', p), 'PKR'), '27,657.00');
+  assert.ok(Math.abs(convert(convert(5, 'AED', 'eth', p), 'eth', 'AED', p) - 5) < 1e-9);
+  assert.equal(showUnit(0.00063159, 'eth'), '0.000632');
+  assert.equal(showUnit(1 / 276.57, 'USD'), '0.0036');
+});
+test('swap amounts are exact, and shown rounded down', () => {
+  assert.equal(toUnits('20.5', 'usdc'), 20_500_000n);
+  assert.equal(toUnits('0.000001', 'eth'), 10n ** 12n);
+  assert.equal(toUnits('0.0000001', 'eth'), null);
+  assert.equal(toUnits('-1', 'usdc'), null);
+  assert.equal(fromUnits(999_999_999_999_999_999n, 'eth'), '0.999999');
+  assert.equal(fromUnits(1_234_567_890n, 'usdc'), '1,234.56');
+  assert.equal(fromUnits(0n, 'btc'), '0');
+});
+test('swap quote follows the live price less 0.3%, and never pays more than a round trip', () => {
+  const p = fromGecko(gecko);
+  const eth = marketQuote('usdc', 'eth', 100_000_000n, p);
+  assert.ok(Math.abs(Number(eth) / 1e18 - (100 * 0.9998 * 0.997) / 1585.82) < 1e-9);
+  assert.ok(marketQuote('eth', 'usdc', eth, p) < 100_000_000n);
+  assert.equal(minimumOut(1000n), 990n);
+});
+test('only a complete money link opens from outside the app', () => {
+  const id = 'ab'.repeat(32), secret = 'cd'.repeat(32);
+  assert.deepEqual(claimFrom(`vornex://claim#${id}.${secret}`), { id: `0x${id}`, secret: `0x${secret}` });
+  for (const bad of ['vornex://send?to=0x1&amount=5', `vornex://claim#${id}`, `vornex://claim#${id}.${secret}00`, '']) assert.equal(claimFrom(bad), null);
+});

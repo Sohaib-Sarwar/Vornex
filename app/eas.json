@@ -1,0 +1,11 @@
+{
+  "cli": { "version": ">=16.0.0", "appVersionSource": "local" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "node": "24.12.0",
+      "credentialsSource": "local",
+      "android": { "buildType": "apk" }
+    }
+  }
+}

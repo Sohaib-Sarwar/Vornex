@@ -1,0 +1,48 @@
+import type { ImageSource } from 'expo-image';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bg, C, IconBtn, T } from './kit';
+
+export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+
+export function Header({ title, light, right }: { title?: string; light?: boolean; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: 8 }}>
+      <IconBtn n="back" label="Back" onPress={goBack} light={light} />
+      <T size={18} w="m" c={light ? C.ink : C.white} center style={{ flex: 1 }} accessibilityRole="header">{title ?? ''}</T>
+      {right ?? <View style={{ width: 48 }} />}
+    </View>
+  );
+}
+
+/** A solid strip behind the clock and battery once a page scrolls, so its text never runs into them. */
+export function useTopBar(color: string) {
+  const { top } = useSafeAreaInsets();
+  const [on, setOn] = useState(false);
+  return {
+    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => setOn(e.nativeEvent.contentOffset.y > 10),
+    bar: on ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: color }} /> : null,
+  };
+}
+
+/** One scrolling page with an optional fixed footer. Content is centred and capped on wide screens. */
+export function Page({ children, footer, light, img, scroll = true }: { children: ReactNode; footer?: ReactNode; light?: boolean; img?: ImageSource; scroll?: boolean }) {
+  const inset = useSafeAreaInsets();
+  const top = useTopBar(light ? C.white : C.night);
+  const wide = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
+  const pad = { paddingTop: inset.top + 10, paddingHorizontal: 22 };
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: light ? C.white : C.night }}>
+      <StatusBar style={light ? 'dark' : 'light'} />
+      {img && <Bg img={img} />}
+      {scroll
+        ? <ScrollView onScroll={top.onScroll} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[wide, pad, { flexGrow: 1, paddingBottom: 24 }]}>{children}</ScrollView>
+        : <View style={[wide, pad, { flex: 1 }]}>{children}</View>}
+      {top.bar}
+      {footer && <View style={[wide, { paddingHorizontal: 22, paddingTop: 8, paddingBottom: inset.bottom + 16, gap: 6 }]}>{footer}</View>}
+    </KeyboardAvoidingView>
+  );
+}

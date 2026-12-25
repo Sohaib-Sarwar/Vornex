@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { COIN_IDS, COINS, NETS, type Coin } from '@/lib/coins';
 import { usePrices } from '@/lib/prices';
 import { usd } from '@/lib/money';
-import { balanceOf, personById, useStore, type Tx } from '@/lib/store';
+import { balanceOf, personById, setHidden, useStore, type Tx } from '@/lib/store';
 import { fromUnits, worth } from '@/lib/swap';
 import { Avatar, Badged, C, CoinOn, Icon, IMG, NetMark, Press, SwapMark, T } from './kit';
 
@@ -39,8 +39,16 @@ export const netOf = (t: Tx) => COINS[t.coin ?? 'usdc'].net;
 /** What moved, in its own coin. USDC is shown as dollars. */
 export const sumOf = (t: Tx) => (t.kind === 'swap' ? t.get! : t.coin ? `${fromUnits(BigInt(t.units!), t.coin)} ${COINS[t.coin].symbol}` : usd(BigInt(t.amount)));
 
+export const DOTS = '••••';
+/** Covers or shows every amount on the overview pages. */
+export function Eye() {
+  const { hidden } = useStore();
+  return <Press accessibilityLabel={hidden ? 'Show amounts' : 'Hide amounts'} hitSlop={10} onPress={() => setHidden(!hidden)} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}><Icon n={hidden ? 'eyeOff' : 'eye'} size={21} c={C.soft} /></Press>;
+}
+
 export function TxRow({ t, day }: { t: Tx; day?: boolean }) {
-  const amount = sumOf(t);
+  const { hidden } = useStore();
+  const amount = hidden ? DOTS : sumOf(t);
   const back = t.status === 'cancelled' || t.status === 'returned' || t.status === 'failed';
   return (
     <Press onPress={() => router.push({ pathname: '/tx', params: { id: t.id } })} accessibilityLabel={`${t.name}, ${statusText(t)}, ${amount} on ${NETS[netOf(t)].name}`}
@@ -51,7 +59,7 @@ export function TxRow({ t, day }: { t: Tx; day?: boolean }) {
         <T size={14} c={C.grey} numberOfLines={1}>{statusText(t)}{day ? `, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ` ${when(t.at)}`}</T>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <T size={17} w="m" c={back ? C.grey : C.ink}>{t.kind === 'in' || t.kind === 'swap' ? '+' : ''}{amount}</T>
+        <T size={17} w="m" c={back ? C.grey : C.text}>{!hidden && (t.kind === 'in' || t.kind === 'swap') ? '+' : ''}{amount}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><NetMark n={netOf(t)} size={14} /><T size={14} c={C.grey}>{NETS[netOf(t)].name}</T></View>
       </View>
     </Press>
@@ -62,7 +70,7 @@ export const Section = ({ title, action, onPress, strong }: { title: string; act
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
     <T size={20} w="s" accessibilityRole="header">{title}</T>
     {action && (strong
-      ? <Press onPress={onPress} accessibilityLabel={action} style={{ height: 40, borderRadius: 20, paddingLeft: 13, paddingRight: 17, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.ink }}><Icon n="swap" size={16} c={C.white} w={2.2} /><T size={15} w="s" c={C.white}>{action}</T></Press>
+      ? <Press onPress={onPress} accessibilityLabel={action} style={{ height: 40, borderRadius: 20, paddingLeft: 13, paddingRight: 17, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.solid }}><Icon n="swap" size={16} c={C.onSolid} w={2.2} /><T size={15} w="s" c={C.onSolid}>{action}</T></Press>
       : <Press onPress={onPress} accessibilityLabel={action} style={{ minHeight: 48, justifyContent: 'center' }}><T size={15} w="m" c={C.grey}>{action}</T></Press>)}
   </View>
 );
@@ -83,7 +91,7 @@ export function CoinRow({ c, h = 64, simple }: { c: Coin; h?: number; /** no mar
   const q = prices?.coins[c], units = balanceOf(s, c);
   const steady = q?.change == null || Math.abs(q.change) < 0.005;
   return (
-    <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: h }}>
+    <Press accessibilityLabel={`${COINS[c].symbol} on ${NETS[COINS[c].net].name}, ${s.hidden ? 'hidden' : fromUnits(units, c)}`} onPress={() => router.push({ pathname: '/coin', params: { c } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: h }}>
       <CoinOn c={c} size={44} />
       <View style={{ flex: 1 }}>
         {simple ? <><T size={17} w="s">{COINS[c].symbol}</T><T size={14} c={C.grey}>{NETS[COINS[c].net].name}</T></> : <>
@@ -92,8 +100,8 @@ export function CoinRow({ c, h = 64, simple }: { c: Coin; h?: number; /** no mar
         </>}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <T size={17} w="s">{fromUnits(units, c)}</T>
-        <T size={14} c={C.grey}>{q?.usd ? dollars(worth(units, c, prices!)) : ' '}</T>
+        <T size={17} w="s">{s.hidden ? DOTS : fromUnits(units, c)}</T>
+        <T size={14} c={C.grey}>{s.hidden ? ' ' : q?.usd ? dollars(worth(units, c, prices!)) : ' '}</T>
       </View>
     </Press>
   );

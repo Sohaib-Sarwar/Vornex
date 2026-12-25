@@ -8,7 +8,7 @@ import { refreshPrices } from '@/lib/prices';
 import { COIN_IDS } from '@/lib/coins';
 import { refresh, setCurrency, useStore } from '@/lib/store';
 import { Avatar, Bg, C, GlassPlus, Icon, IconBtn, IMG, PillBtn, Press, T } from '@/ui/kit';
-import { CoinRow, Section, useTotal } from '@/ui/parts';
+import { CoinRow, DOTS, Eye, Section, useTotal } from '@/ui/parts';
 import { CurrencyRows, Sheet } from '@/ui/sheet';
 import { Clock, useTopBar } from '@/ui/screen';
 
@@ -30,7 +30,7 @@ export default function Home() {
   const tight = room > 0 && room < 116; // only a very small screen or very large text has to scroll
 
   return (
-    <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: C.white }}>
+    <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: C.paper }}>
       <Clock />
       <ScrollView overScrollMode="never" bounces={false} scrollEnabled={tight} onScroll={top.onScroll} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: inset.bottom + 92 }}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingBottom: 48, paddingHorizontal: 22 }}>
@@ -42,10 +42,10 @@ export default function Home() {
             </Press>
             <IconBtn n="chat" label="Ask Vornex" onPress={() => router.push('/helper')} />
           </View>
-          <T size={15} c={C.soft} style={{ marginTop: 18 }}>Total balance</T>
-          <T size={58} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={`$${whole}.${cents}`}>${whole}<T size={58} w="m" c={C.steel}>.{cents}</T></T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><T size={15} c={C.soft}>Total balance</T><Eye /></View>
+          <T size={44} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={s.hidden ? 'Hidden' : `$${whole}.${cents}`}>{s.hidden ? '••••••' : <>${whole}<T size={44} w="m" c={C.steel}>.{cents}</T></>}</T>
           <Press onPress={() => setPicking(true)} accessibilityLabel={`Shown in ${local.code}. Change currency`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-            <T size={17} w="m" c={C.soft}>{local.show(balance) ?? 'Test USDC'}</T>
+            <T size={17} w="m" c={C.soft}>{s.hidden ? DOTS : local.show(balance) ?? 'Test USDC'}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' }}><T size={13} w="s" c={C.white}>{local.code}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={13} c={C.white} w={2.4} /></View></View>
           </Press>
           {s.loadError && <Press accessibilityLabel="Offline. Try again" onPress={() => { void refresh(); void refreshPrices(); }}><T size={14} c="#FFC9C2" style={{ marginTop: 6 }}>Offline. Tap to retry.</T></Press>}
@@ -55,7 +55,7 @@ export default function Home() {
           </View>
         </View>
 
-        <View onLayout={(e) => setSheetTop(e.nativeEvent.layout.y)} style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 20 }}>
+        <View onLayout={(e) => setSheetTop(e.nativeEvent.layout.y)} style={{ marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.paper, paddingTop: 20 }}>
           <View style={{ flexDirection: 'row' }}>
           <ScrollView overScrollMode="never" bounces={false} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingLeft: 12 }}>
             {s.people.map((p) => (

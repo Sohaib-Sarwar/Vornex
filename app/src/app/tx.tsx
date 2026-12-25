@@ -46,7 +46,7 @@ export default function Transaction() {
       <View style={{ alignItems: 'center', marginTop: 8 }}>
         <Badged n={swap ? netOf(t) : undefined} c={swap ? undefined : t.coin ?? 'usdc'} size={72} ring={C.night}>{swap ? <SwapMark pay={t.pay} get={t.get} size={72} /> : <Avatar name={t.name} photo={theirs.photo} size={72} />}</Badged>
         <T size={17} c={C.soft} center style={{ marginTop: 16 }}>{title}</T>
-        <T size={48} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1}>{sumOf(t)}</T>
+        <T size={40} w="m" c={C.white} adjustsFontSizeToFit numberOfLines={1}>{sumOf(t)}</T>
         <T size={16} c={C.soft} center>{[swap ? `for ${t.pay}` : t.amount !== '0' && (t.coin ? amount : local.show(BigInt(t.amount))), `${when(t.at)}, ${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(', ')}</T>
       </View>
       <Rise>

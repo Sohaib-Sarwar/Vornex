@@ -9,7 +9,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Press accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(4,6,11,0.55)' }} />
-      <View style={{ maxHeight: '82%', backgroundColor: C.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24 }}>
+      <View style={{ maxHeight: '82%', backgroundColor: C.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24 }}>
         <ScrollView overScrollMode="never" bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: inset.bottom + 22 }}>
           <T size={26} w="m" accessibilityRole="header">{title}</T>
           {children}
@@ -34,8 +34,8 @@ export const CurrencyRows = ({ value, onPick }: { value?: Currency; onPick: (c: 
     {CODES.map((c) => {
       const on = c === value;
       return (
-        <Press key={c} accessibilityLabel={CURRENCIES[c][0]} accessibilityState={{ selected: on }} onPress={() => onPick(c)} style={{ flexGrow: 1, flexBasis: '30%', minHeight: 62, borderRadius: 20, backgroundColor: on ? C.ink : C.mist, justifyContent: 'center', paddingHorizontal: 14 }}>
-          <T size={17} w="s" c={on ? C.white : C.ink}>{c}</T><T size={12} c={on ? C.soft : C.grey} numberOfLines={1}>{CURRENCIES[c][0].split(' ').slice(-1)[0]!.replace(/^./, (x) => x.toUpperCase())}</T>
+        <Press key={c} accessibilityLabel={CURRENCIES[c][0]} accessibilityState={{ selected: on }} onPress={() => onPick(c)} style={{ flexGrow: 1, flexBasis: '30%', minHeight: 62, borderRadius: 20, backgroundColor: on ? C.solid : C.mist, justifyContent: 'center', paddingHorizontal: 14 }}>
+          <T size={17} w="s" c={on ? C.onSolid : C.text}>{c}</T><T size={12} c={on ? C.soft : C.grey} numberOfLines={1}>{CURRENCIES[c][0].split(' ').slice(-1)[0]!.replace(/^./, (x) => x.toUpperCase())}</T>
         </Press>
       );
     })}

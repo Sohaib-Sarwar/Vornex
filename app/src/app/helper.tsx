@@ -22,7 +22,7 @@ const START: [IconName, string, string][] = [
 function Thinking() {
   const v = useSharedValue(1), still = useReducedMotion();
   useEffect(() => { if (!still) v.value = withRepeat(withTiming(0.25, { duration: 480 }), -1, true); }, []);
-  return <Animated.View accessible accessibilityLabel="Thinking" style={[{ paddingVertical: 8 }, useAnimatedStyle(() => ({ opacity: v.value }))]}><Mark size={26} c={C.ink} w={6} /></Animated.View>;
+  return <Animated.View accessible accessibilityLabel="Thinking" style={[{ paddingVertical: 8 }, useAnimatedStyle(() => ({ opacity: v.value }))]}><Mark size={26} c={C.text} w={6} /></Animated.View>;
 }
 
 export default function Helper() {
@@ -65,12 +65,12 @@ export default function Helper() {
         </View>
         {turns.length > 0 && <IconBtn n="reload" label="Start again" onPress={() => { if (!busy) setTurns([]); }} />}
       </View>
-      <View style={{ flex: 1, backgroundColor: C.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden' }}>
+      <View style={{ flex: 1, backgroundColor: C.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden' }}>
         <ScrollView overScrollMode="never" bounces={false} ref={list} onContentSizeChange={() => list.current?.scrollToEnd()} onLayout={() => list.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={[wide, { flexGrow: 1, paddingHorizontal: 22, paddingTop: 26, paddingBottom: 16, gap: 18 }]}>
           {turns.length === 0 && (
             <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-              {!typing && <View style={{ flex: 1, justifyContent: 'center' }}><Mark size={54} c={C.ink} w={5} /></View>}
+              {!typing && <View style={{ flex: 1, justifyContent: 'center' }}><Mark size={54} c={C.text} w={5} /></View>}
               <T size={typing ? 24 : 36} w="m" style={{ marginBottom: 20 }}>What do you need?</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {START.map(([n, title, q]) => (
@@ -83,7 +83,7 @@ export default function Helper() {
             </View>
           )}
           {turns.map((t, i) => t.mine ? (
-            <Animated.View key={i} entering={FadeInDown.duration(160)} style={{ alignSelf: 'flex-end', maxWidth: '82%', borderRadius: 24, borderBottomRightRadius: 8, paddingHorizontal: 18, paddingVertical: 12, backgroundColor: C.ink }}><T size={17} c={C.white}>{t.text}</T></Animated.View>
+            <Animated.View key={i} entering={FadeInDown.duration(160)} style={{ alignSelf: 'flex-end', maxWidth: '82%', borderRadius: 24, borderBottomRightRadius: 8, paddingHorizontal: 18, paddingVertical: 12, backgroundColor: C.solid }}><T size={17} c={C.onSolid}>{t.text}</T></Animated.View>
           ) : <Answer key={i} t={t} wait={t.draft ? local.show(t.draft.amount) : null} />)}
           {busy && <Thinking />}
         </ScrollView>
@@ -95,9 +95,9 @@ export default function Helper() {
           )}
           <View style={{ marginHorizontal: 22, flexDirection: 'row', alignItems: 'flex-end', borderRadius: 30, backgroundColor: C.mist, padding: 5, paddingLeft: 20 }}>
             <TextInput value={text} onChangeText={setText} multiline submitBehavior="submit" onSubmitEditing={() => void say(text)} placeholder="Type here" placeholderTextColor={C.grey} accessibilityLabel="Your message" maxLength={300} returnKeyType="send"
-              style={{ flex: 1, minHeight: 50, maxHeight: 120, paddingVertical: 13, fontSize: 17, fontFamily: 'Geist_400Regular', color: C.ink }} />
+              style={{ flex: 1, minHeight: 50, maxHeight: 120, paddingVertical: 13, fontSize: 17, fontFamily: 'Geist_400Regular', color: C.text }} />
             {text.trim()
-              ? <Press accessibilityLabel="Send message" disabled={busy} onPress={() => void say(text)} style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon n="send" c={C.white} /></Press>
+              ? <Press accessibilityLabel="Send message" disabled={busy} onPress={() => void say(text)} style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: C.solid, alignItems: 'center', justifyContent: 'center' }}><Icon n="send" c={C.onSolid} /></Press>
               : <Press accessibilityLabel="Paste" onPress={async () => setText((await Clipboard.getStringAsync()).slice(0, 300))} style={{ height: 50, paddingHorizontal: 16, justifyContent: 'center' }}><T size={16} w="m">Paste</T></Press>}
           </View>
         </View>
@@ -112,7 +112,7 @@ function Answer({ t, wait }: { t: Turn; wait: string | null }) {
   return (
     <Animated.View entering={FadeInDown.duration(200)} accessibilityLiveRegion="polite">
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-        {t.tone && <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.tone === 'stop' ? C.red : C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.tone === 'stop' ? 'close' : 'check'} size={15} c={C.white} w={2.4} /></View>}
+        {t.tone && <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.tone === 'stop' ? C.stop : C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon n={t.tone === 'stop' ? 'close' : 'check'} size={15} c={C.white} w={2.4} /></View>}
         <T size={18} lh={1.45} selectable style={{ flex: 1 }}>{t.text}</T>
       </View>
       {t.figure && <View style={card}><T size={30} w="m" numberOfLines={1} adjustsFontSizeToFit>{t.figure[0]}</T><T size={15} c={C.grey} style={{ marginTop: 4 }}>{t.figure[1]}</T></View>}
@@ -126,8 +126,8 @@ function Answer({ t, wait }: { t: Turn; wait: string | null }) {
         </View>
       )}
       {t.go && (
-        <Press accessibilityLabel={t.go[0]} onPress={() => router.push({ pathname: t.go![1], params: t.go![2] } as never)} style={{ marginTop: 12, alignSelf: 'flex-start', minHeight: 48, borderRadius: 24, backgroundColor: C.ink, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T size={16} w="m" c={C.white}>{t.go[0]}</T><Icon n="next" size={17} c={C.white} />
+        <Press accessibilityLabel={t.go[0]} onPress={() => router.push({ pathname: t.go![1], params: t.go![2] } as never)} style={{ marginTop: 12, alignSelf: 'flex-start', minHeight: 48, borderRadius: 24, backgroundColor: C.solid, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <T size={16} w="m" c={C.onSolid}>{t.go[0]}</T><Icon n="next" size={17} c={C.onSolid} />
         </Press>
       )}
       {t.ai && <T size={13} c={C.grey} style={{ marginTop: 6 }}>Written by AI. It can be wrong.</T>}

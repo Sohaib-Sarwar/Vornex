@@ -1,12 +1,11 @@
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { COINS, NET_IDS, NETS } from '@/lib/coins';
 import { usd } from '@/lib/money';
-import { quickReady } from '@/lib/quick';
-import { disableQuick, lock, rename, setCurrency, setLockAfter, short, useStore } from '@/lib/store';
+import { rename, setCurrency, setDark, setLockAfter, short, useStore } from '@/lib/store';
 import { Avatar, Bg, Btn, C, CoinOn, Icon, IconBtn, IMG, NetMark, Press, T, type IconName } from '@/ui/kit';
 import { Header, Page, Rise } from '@/ui/screen';
 import { Choice, CurrencyRows, Round, Sheet } from '@/ui/sheet';
@@ -15,7 +14,7 @@ export const LOCKS = [[0, 'At once'], [60, '1 minute'], [300, '5 minutes']] as c
 /** One setting. Two sit side by side, so everything fits without scrolling. */
 const Tile = ({ n, title, value, onPress }: { n: IconName; title: string; value: string; onPress: () => void }) => (
   <Press accessibilityLabel={`${title}, ${value}`} onPress={onPress} style={{ flexGrow: 1, flexBasis: '46%', minHeight: 70, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 14, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-    <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}><Icon n={n} size={19} /></View>
+    <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.chip, alignItems: 'center', justifyContent: 'center' }}><Icon n={n} size={19} /></View>
     <View style={{ flex: 1 }}><T size={15} w="s" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{title}</T><T size={13} c={C.grey} numberOfLines={1} maxFontSizeMultiplier={1.2}>{value}</T></View>
   </Press>
 );
@@ -27,10 +26,8 @@ export default function Account() {
   const demo = s.mode === 'demo';
   const [sheet, setSheet] = useState<'name' | 'currency' | 'lock' | null>(null);
   const [name, setName] = useState(s.name);
-  const [finger, setFinger] = useState(false);
   const [copied, setCopied] = useState(false);
   const copy = async () => { await Clipboard.setStringAsync(s.address); setCopied(true); setTimeout(() => setCopied(false), 1600); };
-  useEffect(() => { void quickReady().then(setFinger, () => {}); }, []);
   return (
     <Page img={IMG.hero}>
       <Header title="Account" right={<IconBtn n="edit" label="Change name" onPress={() => setSheet('name')} />} />
@@ -56,7 +53,7 @@ export default function Account() {
         <Press accessibilityLabel="My addresses on six networks" onPress={() => router.push('/receive')} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
           <T size={18} w="s" style={{ flex: 1 }}>My addresses</T>
           <View style={{ flexDirection: 'row', marginRight: 10 }}>
-            {NET_IDS.map((n, i) => <View key={n} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: i ? -7 : 0, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={24} /></View>)}
+            {NET_IDS.map((n, i) => <View key={n} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: i ? -7 : 0, backgroundColor: C.chip, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={24} /></View>)}
           </View>
           <Icon n="next" size={16} c={C.grey} />
         </Press>
@@ -76,28 +73,17 @@ export default function Account() {
         <T size={18} w="s" style={{ marginTop: 20, marginBottom: 10 }}>Settings</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Tile n="usd" title="Currency" value={s.currency} onPress={() => setSheet('currency')} />
-          <Tile n="shield" title="Security" value={demo ? 'Checks' : 'Checks and key'} onPress={() => router.push('/security')} />
-          {demo ? (
-            <>
-              <Tile n="edit" title="Name" value={s.name} onPress={() => setSheet('name')} />
-              <Tile n="scan" title="Scan" value="Pay a code" onPress={() => router.push('/scan')} />
-            </>
-          ) : (
-            <>
-              <Tile n="reload" title="Lock after" value={LOCKS.find(([v]) => v === s.lockAfter)?.[1] ?? ''} onPress={() => setSheet('lock')} />
-              {finger && <Tile n="finger" title="Fingerprint" value={s.quick ? 'On' : 'Off'} onPress={() => (s.quick ? void disableQuick() : router.push('/fingerprint'))} />}
-              <Tile n="keypad" title="Change PIN" value="6 digits" onPress={() => router.push('/secret?do=pin')} />
-              <Tile n="file" title="12 words" value="Show" onPress={() => router.push('/secret?do=words')} />
-            </>
-          )}
+          <Tile n="shield" title="Security" value={demo ? 'Checks' : 'PIN and 12 words'} onPress={() => router.push('/security')} />
+          <Tile n="moon" title="Dark mode" value={s.dark ? 'On' : 'Off'} onPress={() => setDark(!s.dark)} />
+          {demo ? <Tile n="edit" title="Name" value={s.name} onPress={() => setSheet('name')} />
+            : <Tile n="reload" title="Lock after" value={LOCKS.find(([v]) => v === s.lockAfter)?.[1] ?? ''} onPress={() => setSheet('lock')} />}
         </View>
         <View style={{ flex: 1, minHeight: 12 }} />
-        {!demo && <Btn title="Lock now" onPress={lock} />}
         <T size={13} c={C.grey} center style={{ marginTop: 10 }}>Vornex {Constants.expoConfig?.version}, test networks only</T>
       </Rise>
 
       <Sheet open={sheet === 'name'} onClose={() => setSheet(null)} title="Your name">
-        <TextInput value={name} onChangeText={setName} accessibilityLabel="Your name" maxLength={24} style={{ marginTop: 16, height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink }} />
+        <TextInput value={name} onChangeText={setName} accessibilityLabel="Your name" maxLength={24} style={{ marginTop: 16, height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.text }} />
         <View style={{ height: 12 }} /><Btn title="Save" disabled={!name.trim()} onPress={() => { rename(name); setSheet(null); }} />
       </Sheet>
       <Sheet open={sheet === 'currency'} onClose={() => setSheet(null)} title="Show amounts in"><CurrencyRows value={s.currency} onPick={(c) => { setCurrency(c); setSheet(null); }} /></Sheet>

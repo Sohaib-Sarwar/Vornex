@@ -36,7 +36,7 @@ function Nav({ state }: Bar) {
 
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(p) => <Nav {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.white } }}>
+    <Tabs tabBar={(p) => <Nav {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.paper } }}>
       <Tabs.Screen name="home" /><Tabs.Screen name="assets" /><Tabs.Screen name="activity" /><Tabs.Screen name="people" />
     </Tabs>
   );

@@ -32,7 +32,7 @@ export default function Import() {
       <T size={16} c={C.grey} style={{ marginTop: 10, marginBottom: 20 }}>Test money only. Don’t use a phrase that holds real savings.</T>
       <TextInput value={text} onChangeText={(t) => { setText(t); setError(undefined); }} multiline autoCapitalize="none" autoCorrect={false} autoComplete="off" spellCheck={false}
         keyboardType="visible-password" importantForAutofill="no" accessibilityLabel="Recovery phrase" placeholder="word one, word two…" placeholderTextColor={C.grey}
-        style={{ minHeight: 150, borderRadius: 24, backgroundColor: C.mist, padding: 20, fontSize: 18, lineHeight: 28, fontFamily: 'Geist_500Medium', color: C.ink, textAlignVertical: 'top' }} />
+        style={{ minHeight: 150, borderRadius: 24, backgroundColor: C.mist, padding: 20, fontSize: 18, lineHeight: 28, fontFamily: 'Geist_500Medium', color: C.text, textAlignVertical: 'top' }} />
       {error && <T size={15} c={C.red} style={{ marginTop: 12 }} accessibilityLiveRegion="polite">{error}</T>}
     </Page>
   );

@@ -13,7 +13,7 @@ import { TxRow } from '@/ui/parts';
 import { goBack, Header, Page, Rise } from '@/ui/screen';
 import { PROBLEM } from './send';
 
-const input = { height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink } as const;
+const input = () => ({ height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.text });
 
 export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -74,16 +74,16 @@ export default function PersonScreen() {
     <Page img={IMG.hero}>
       <Header title="Add a person" />
       <Rise>
-      <TextInput value={name} onChangeText={(t) => { setName(t); setError(undefined); }} placeholder="Name" placeholderTextColor={C.grey} accessibilityLabel="Name" maxLength={24} style={input} />
+      <TextInput value={name} onChangeText={(t) => { setName(t); setError(undefined); }} placeholder="Name" placeholderTextColor={C.grey} accessibilityLabel="Name" maxLength={24} style={input()} />
       <T size={15} c={C.grey} style={{ marginTop: 20, marginBottom: 10 }}>Network</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {NET_IDS.map((n) => (
-          <Press key={n} aria-selected={n === net} accessibilityLabel={NETS[n].name} onPress={() => { setNet(n); setError(undefined); }} style={{ flexGrow: 1, flexBasis: '46%', minHeight: 54, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: n === net ? C.ink : C.mist }}>
-            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={26} /></View><T size={16} w="m" c={n === net ? C.white : C.ink}>{NETS[n].name}</T>
+          <Press key={n} aria-selected={n === net} accessibilityLabel={NETS[n].name} onPress={() => { setNet(n); setError(undefined); }} style={{ flexGrow: 1, flexBasis: '46%', minHeight: 54, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: n === net ? C.solid : C.mist }}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.chip, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={26} /></View><T size={16} w="m" c={n === net ? C.onSolid : C.text}>{NETS[n].name}</T>
           </Press>
         ))}
       </View>
-      <TextInput value={address} onChangeText={put} multiline submitBehavior="submit" placeholder={`${NETS[net].name} address`} placeholderTextColor={C.grey} accessibilityLabel={`${NETS[net].name} address`} autoCapitalize="none" autoCorrect={false} maxLength={120} style={[input, { marginTop: 18, height: undefined, minHeight: 60, paddingVertical: 17 }]} />
+      <TextInput value={address} onChangeText={put} multiline submitBehavior="submit" placeholder={`${NETS[net].name} address`} placeholderTextColor={C.grey} accessibilityLabel={`${NETS[net].name} address`} autoCapitalize="none" autoCorrect={false} maxLength={120} style={[input(), { marginTop: 18, height: undefined, minHeight: 60, paddingVertical: 17 }]} />
       <T size={14} c={C.grey} style={{ marginTop: 10 }}>{nets.length > 1 ? `The same address works on ${nets.map((n) => NETS[n].name).join(', ')}.` : 'No wallet yet? Leave it empty and pay by link.'}</T>
       <Btn kind="plain" title="Paste address" onPress={async () => put((await Clipboard.getStringAsync()).trim().slice(0, 120))} />
       {error && <T size={15} c={C.red} center accessibilityLiveRegion="polite">{error}</T>}

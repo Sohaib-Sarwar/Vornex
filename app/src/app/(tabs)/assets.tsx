@@ -8,7 +8,7 @@ import { refreshPrices, usePrices } from '@/lib/prices';
 import { balanceOf, refresh, useStore } from '@/lib/store';
 import { worth } from '@/lib/swap';
 import { Bg, C, IconBtn, IMG, NetMark, Press, T } from '@/ui/kit';
-import { CoinRow, dollars, useTotal } from '@/ui/parts';
+import { CoinRow, dollars, Eye, useTotal } from '@/ui/parts';
 import { Clock, useFit, useTopBar } from '@/ui/screen';
 
 /** Every coin on every network, richest first. */
@@ -23,7 +23,7 @@ export default function Assets() {
   const value = (c: (typeof COIN_IDS)[number]) => (prices ? worth(balanceOf(s, c), c, prices) : 0);
   const list = COIN_IDS.filter((c) => !net || COINS[c].net === net).sort((a, b) => value(b) - value(a));
   return (
-    <View style={{ flex: 1, backgroundColor: C.white }}>
+    <View style={{ flex: 1, backgroundColor: C.paper }}>
       <Clock />
       <ScrollView {...fit} onScroll={top.onScroll} contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={pulling} tintColor={C.white} progressViewOffset={inset.top} onRefresh={async () => { setPulling(true); await Promise.all([refresh(), refreshPrices()]); setPulling(false); }} />}>
@@ -34,17 +34,17 @@ export default function Assets() {
             <IconBtn n="chart" label="Live rates" onPress={() => router.push('/prices')} />
             <IconBtn n="swap" label="Swap" onPress={() => router.push('/swap')} />
           </View>
-          <T size={54} w="m" c={C.white} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 14 }}>{total === null ? '…' : usd(total)}</T>
-          <T size={16} c={C.soft}>{change === null ? `${COIN_IDS.length} coins on ${NET_IDS.length} networks` : `${change < 0 ? '−' : '+'}${dollars(Math.abs(change))} today`}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}><T size={40} w="m" c={C.white} numberOfLines={1} style={{ flexShrink: 1 }}>{s.hidden ? '••••••' : total === null ? '…' : usd(total)}</T><Eye /></View>
+          <T size={16} c={C.soft}>{change === null || s.hidden ? `${COIN_IDS.length} coins on ${NET_IDS.length} networks` : `${change < 0 ? '−' : '+'}${dollars(Math.abs(change))} today`}</T>
         </View>
-        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 16, paddingBottom: inset.bottom + 90 }}>
+        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.paper, paddingTop: 16, paddingBottom: inset.bottom + 90 }}>
           <ScrollView overScrollMode="never" bounces={false} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 6 }}>
             {[null, ...NET_IDS].map((n) => {
               const on = n === net;
               return (
-                <Press key={n ?? 'all'} aria-selected={on} accessibilityLabel={n ? NETS[n].name : 'All networks'} onPress={() => setNet(n)} style={{ height: 44, borderRadius: 22, paddingLeft: n ? 8 : 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: on ? C.ink : C.mist }}>
-                  {n && <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={24} /></View>}
-                  <T size={15} w="m" c={on ? C.white : C.ink}>{n ? NETS[n].name : 'All'}</T>
+                <Press key={n ?? 'all'} aria-selected={on} accessibilityLabel={n ? NETS[n].name : 'All networks'} onPress={() => setNet(n)} style={{ height: 44, borderRadius: 22, paddingLeft: n ? 8 : 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: on ? C.solid : C.mist }}>
+                  {n && <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: C.chip, alignItems: 'center', justifyContent: 'center' }}><NetMark n={n} size={24} /></View>}
+                  <T size={15} w="m" c={on ? C.onSolid : C.text}>{n ? NETS[n].name : 'All'}</T>
                 </Press>
               );
             })}

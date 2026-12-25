@@ -67,6 +67,9 @@ export interface State {
   saved: Saved[];
   /** Seconds away from the app before it locks. */
   lockAfter: number;
+  dark: boolean;
+  /** amounts are covered on the overview pages */
+  hidden: boolean;
   sample: number;
 }
 
@@ -74,7 +77,7 @@ const STATE = 'vornex.state';
 const VAULT = 'vornex.vault';
 const TRIES = 'vornex.tries';
 const empty: State = {
-  ready: false, mode: 'none', locked: false, address: DEMO_ME, usdc: '0', eth: '0', btc: '0', usdt: '0', bnb: '0', sol: '0', trx: '0', eth1: '0', others: DEMO_OTHERS, currency: 'PKR', quick: false, people: [], txs: [], backedUp: false, loadError: false, name: 'My wallet', saved: [], lockAfter: 60, sample: 0,
+  ready: false, mode: 'none', locked: false, address: DEMO_ME, usdc: '0', eth: '0', btc: '0', usdt: '0', bnb: '0', sol: '0', trx: '0', eth1: '0', others: DEMO_OTHERS, currency: 'PKR', quick: false, people: [], txs: [], backedUp: false, loadError: false, name: 'My wallet', saved: [], lockAfter: 60, dark: false, hidden: false, sample: 0,
 };
 
 let state = empty;
@@ -127,7 +130,7 @@ export async function saveWallet(phrase: string, pin: string, backedUp: boolean)
   open(next);
   // The project's own test wallet knows its people by name.
   const people = next.account.address === DEMO_ME ? demoPeople() : [];
-  set({ ...empty, currency: state.currency, ready: true, mode: 'wallet', address: next.account.address, others: next.others, people, name: people.length ? 'Sohaib' : empty.name, backedUp, quick });
+  set({ ...empty, currency: state.currency, dark: state.dark, hidden: state.hidden, ready: true, mode: 'wallet', address: next.account.address, others: next.others, people, name: people.length ? 'Sohaib' : empty.name, backedUp, quick });
   void refresh();
 }
 
@@ -221,7 +224,7 @@ export async function erase() {
   await SecureStore.deleteItemAsync(TRIES);
   await dropQuick().catch(() => {});
   await forgetKey().catch(() => {});
-  set({ ...empty, currency: state.currency, ready: true });
+  set({ ...empty, currency: state.currency, dark: state.dark, hidden: state.hidden, ready: true });
 }
 
 export async function refresh() {
@@ -377,6 +380,8 @@ async function updateLinks() {
 // --- currency and swaps -----------------------------------------------------------------------
 
 export const rename = (name: string) => set({ name: name.trim() });
+export const setHidden = (hidden: boolean) => set({ hidden });
+export const setDark = (dark: boolean) => set({ dark });
 export const setLockAfter = (lockAfter: number) => set({ lockAfter });
 export const saveCode = (label: string, coin: Coin, amount: bigint) => set({ saved: [{ id: `s${Date.now()}`, label: label.trim(), coin, amount: amount.toString() }, ...state.saved] });
 export const dropCode = (id: string) => set({ saved: state.saved.filter((x) => x.id !== id) });

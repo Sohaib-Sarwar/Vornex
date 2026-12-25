@@ -79,8 +79,8 @@ export default function Send() {
       <Sheet open={open} onClose={() => setOpen(false)} title="Who gets it?">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 }}>
               <TextInput value={typed} onChangeText={(t) => { setTyped(t); setError(undefined); }} placeholder="Wallet address" placeholderTextColor={C.grey} autoCapitalize="none" autoCorrect={false} accessibilityLabel="Wallet address"
-                onSubmitEditing={() => useAddress(typed)} style={{ flex: 1, height: 56, borderRadius: 28, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 16, fontFamily: 'Geist_500Medium', color: C.ink }} />
-              <Press accessibilityLabel={typed ? 'Use this address' : 'Paste'} onPress={async () => useAddress(typed || (await Clipboard.getStringAsync()))} style={{ height: 56, borderRadius: 28, paddingHorizontal: 20, backgroundColor: C.ink, justifyContent: 'center' }}><T size={16} w="s" c={C.white}>{typed ? 'Use' : 'Paste'}</T></Press>
+                onSubmitEditing={() => useAddress(typed)} style={{ flex: 1, height: 56, borderRadius: 28, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 16, fontFamily: 'Geist_500Medium', color: C.text }} />
+              <Press accessibilityLabel={typed ? 'Use this address' : 'Paste'} onPress={async () => useAddress(typed || (await Clipboard.getStringAsync()))} style={{ height: 56, borderRadius: 28, paddingHorizontal: 20, backgroundColor: C.solid, justifyContent: 'center' }}><T size={16} w="s" c={C.onSolid}>{typed ? 'Use' : 'Paste'}</T></Press>
             </View>
             {error && <T size={15} c={C.red} style={{ marginTop: 10 }} accessibilityLiveRegion="polite">{error}</T>}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>

@@ -42,7 +42,7 @@ export default function Security() {
   const good = checks.filter((c) => c[2]).length;
   const real = s.people.find((p) => p.address);
   return (
-    <View style={{ flex: 1, backgroundColor: C.white }}>
+    <View style={{ flex: 1, backgroundColor: C.paper }}>
       <Clock />
       <ScrollView {...fit} onScroll={top.onScroll} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ backgroundColor: C.night, paddingTop: inset.top + 10, paddingHorizontal: 22, paddingBottom: 48 }}>
@@ -53,17 +53,17 @@ export default function Security() {
             <View style={{ alignItems: 'center', justifyContent: 'center' }}><Dial value={good / checks.length} /><T size={34} w="m" c={C.white} style={{ position: 'absolute' }} maxFontSizeMultiplier={1}>{good}</T></View>
           </View>
         </View>
-        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingTop: 16, paddingHorizontal: 22, paddingBottom: inset.bottom + 24 }}>
+        <View style={{ flex: 1, marginTop: -30, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.paper, paddingTop: 16, paddingHorizontal: 22, paddingBottom: inset.bottom + 24 }}>
           {checks.map(([title, note, ok]) => (
             <View key={title} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 50 }}>
-              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: ok ? C.ink : C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n={ok ? 'check' : 'warn'} size={15} c={ok ? C.white : C.ink} w={2.4} /></View>
+              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: ok ? C.solid : C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n={ok ? 'check' : 'warn'} size={15} c={ok ? C.onSolid : C.text} w={2.4} /></View>
               <T size={17} w="m" style={{ flex: 1 }}>{title}</T><T size={14} c={C.grey}>{note}</T>
             </View>
           ))}
           {!demo && finger && (
             <Press accessibilityRole="switch" accessibilityState={{ checked: s.quick }} accessibilityLabel="Fingerprint unlock" onPress={() => (s.quick ? void disableQuick() : router.push('/fingerprint'))} style={{ marginTop: 10, borderRadius: 22, backgroundColor: C.mist, paddingHorizontal: 18, minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Icon n="finger" /><T size={17} w="s" style={{ flex: 1 }}>Fingerprint unlock</T>
-              <View style={{ width: 52, height: 32, borderRadius: 16, padding: 4, backgroundColor: s.quick ? C.ink : '#B9C1CD', alignItems: s.quick ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.white }} /></View>
+              <View style={{ width: 52, height: 32, borderRadius: 16, padding: 4, backgroundColor: s.quick ? C.deep : '#B9C1CD', alignItems: s.quick ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.white }} /></View>
             </Press>
           )}
           {real?.address && (
@@ -72,7 +72,14 @@ export default function Security() {
             </Press>
           )}
           <View style={{ marginTop: 14, gap: 2 }}>
-            {!demo && <Btn title="Lock now" kind="mist" onPress={lock} />}
+            {!demo && (
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+                {([['keypad', 'Change PIN', 'pin'], ['file', '12 words', 'words']] as const).map(([n, title, what]) => (
+                  <Press key={what} accessibilityLabel={title} onPress={() => router.push({ pathname: '/secret', params: { do: what } })} style={{ flex: 1, minHeight: 60, borderRadius: 22, backgroundColor: C.mist, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icon n={n} size={20} /><T size={16} w="s" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }}>{title}</T></Press>
+                ))}
+              </View>
+            )}
+            {!demo && <Btn title="Lock now" onPress={lock} />}
             {sure && !demo && <T size={15} c={C.red} center style={{ marginTop: 12 }}>Without your 12 words, the money is gone.</T>}
             <Btn title={demo ? 'Leave this account' : sure ? 'Yes, remove it' : 'Remove this wallet'} kind="plain" onPress={() => (demo || sure ? void erase() : setSure(true))} />
             {sure && <Btn title="Keep it" onPress={() => setSure(false)} />}

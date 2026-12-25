@@ -110,10 +110,10 @@ export default function Scan() {
       </Animated.View>
 
       <View style={{ paddingTop: inset.top + 10, paddingHorizontal: 22 }}><Header title="Scan" /></View>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingBottom: inset.bottom + 18, paddingHorizontal: 22, minHeight: SHEET + inset.bottom }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingBottom: inset.bottom + 18, paddingHorizontal: 22, minHeight: SHEET + inset.bottom }}>
         <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', flex: 1, justifyContent: 'space-between', gap: 18 }}>
           <View accessibilityLiveRegion="polite">
-            <T size={26} w="m" c={message ? C.red : C.ink} center accessibilityRole="header">{found ? 'Got it' : message ? 'Can’t use that' : 'Scan to pay'}</T>
+            <T size={26} w="m" c={message ? C.red : C.text} center accessibilityRole="header">{found ? 'Got it' : message ? 'Can’t use that' : 'Scan to pay'}</T>
             <T size={15} c={C.grey} center style={{ marginTop: 4 }}>{message ?? (live ? 'Address, money link or contract' : 'Pictures are never saved')}</T>
           </View>
           {live ? (
@@ -143,7 +143,7 @@ const Corner = ({ at, turn }: { at: object; turn: number }) => (
 
 const Tool = ({ n, title, on, onPress }: { n: IconName; title: string; on?: boolean; onPress: () => void }) => (
   <Press accessibilityLabel={title} aria-pressed={on} onPress={onPress} style={{ width: 76, alignItems: 'center', gap: 7 }}>
-    <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: on ? C.ink : C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n={n} c={on ? C.white : C.ink} /></View>
+    <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: on ? C.solid : C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n={n} c={on ? C.onSolid : C.text} /></View>
     <T size={14} w="m" center numberOfLines={1} maxFontSizeMultiplier={1.2}>{title}</T>
   </Press>
 );

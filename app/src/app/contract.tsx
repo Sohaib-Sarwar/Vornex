@@ -43,11 +43,11 @@ export default function Contract() {
       {facts === null && <View style={{ flex: 1, justifyContent: 'center' }}><T size={18} c={C.white} center>This is a wallet, not a contract.</T><View style={{ marginTop: 16 }}><Btn kind="glass" title="Send money to it" onPress={() => router.replace({ pathname: '/send', params: { to: address } })} /></View></View>}
       {facts && (
         <>
-          {usdc ? <View style={{ marginTop: 26 }}><CoinMark c="usdc" size={64} /></View> : <View style={{ width: 64, height: 64, borderRadius: 32, marginTop: 26, backgroundColor: known ? C.white : C.red, alignItems: 'center', justifyContent: 'center' }}><Icon n={known ? 'check' : 'warn'} size={30} c={known ? C.ink : C.white} w={2.2} /></View>}
+          {usdc ? <View style={{ marginTop: 26 }}><CoinMark c="usdc" size={64} /></View> : <View style={{ width: 64, height: 64, borderRadius: 32, marginTop: 26, backgroundColor: known ? C.white : C.stop, alignItems: 'center', justifyContent: 'center' }}><Icon n={known ? 'check' : 'warn'} size={30} c={known ? C.ink : C.white} w={2.2} /></View>}
           <T size={38} w="m" c={C.white} style={{ marginTop: 18 }} accessibilityRole="header">{title}</T>
           <T size={16} c={C.soft} style={{ marginTop: 10 }}>{body}</T>
           {facts.flagged && <T size={16} w="s" c="#FFC9C2" style={{ marginTop: 12 }}>Reported as a scam.</T>}
-          <View style={{ marginTop: 26, borderRadius: 24, backgroundColor: C.white, paddingHorizontal: 20, paddingVertical: 8 }}>
+          <View style={{ marginTop: 26, borderRadius: 24, backgroundColor: C.card, paddingHorizontal: 20, paddingVertical: 8 }}>
             {token && <Line label="Token" value={`${token.name.slice(0, 24)} (${token.symbol.slice(0, 12)})`} />}
             {!token && facts.name && <Line label="Name" value={facts.name} />}
             {token && <Line label="You hold" value={amount(token.held, token.decimals)} />}

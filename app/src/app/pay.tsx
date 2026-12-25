@@ -70,7 +70,7 @@ function Steps({ c, given }: { c: Coin; given?: string }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 }}><CoinOn c={c} size={54} ring={C.night} /><View style={{ flex: 1 }}><T size={30} w="m" c={C.white}>Send {symbol}</T><T size={16} c={C.soft}>{N.name}</T></View></View>
         <Rise>
         <TextInput value={to} onChangeText={(t) => { setTo(t); setError(undefined); }} multiline submitBehavior="submit" placeholder={`${N.name} address`} placeholderTextColor={C.grey} accessibilityLabel={`${N.name} address`} autoCapitalize="none" autoCorrect={false} maxLength={120}
-          style={{ minHeight: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 16, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink, textAlignVertical: 'top' }} />
+          style={{ minHeight: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, paddingVertical: 16, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.text, textAlignVertical: 'top' }} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
           <View style={{ flex: 1 }}><Btn kind="mist" title="Paste" onPress={async () => pick((await Clipboard.getStringAsync()).trim().slice(0, 120))} /></View>
           <View style={{ flex: 1 }}><Btn kind="mist" title="Scan" onPress={() => router.push('/scan')} /></View>

@@ -64,14 +64,14 @@ export default function Swap() {
   };
 
   const panel = (side: 'from' | 'to', coin: Coin, value: string, note: string, dark: boolean) => (
-    <View style={[{ borderRadius: 26, paddingVertical: 16, paddingLeft: 20, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }, dark ? GLASS : { backgroundColor: C.white }]}>
+    <View style={[{ borderRadius: 26, paddingVertical: 16, paddingLeft: 20, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }, dark ? GLASS : { backgroundColor: C.card }]}>
       <View style={{ flex: 1 }}>
         <T size={14} c={dark ? C.soft : C.grey}>{side === 'from' ? 'You pay' : 'You get'}</T>
-        <T size={value.length > 9 ? 28 : 36} w="m" c={dark ? C.white : C.ink} numberOfLines={1} maxFontSizeMultiplier={1}>{value}</T>
+        <T size={value.length > 9 ? 28 : 36} w="m" c={dark ? C.white : C.text} numberOfLines={1} maxFontSizeMultiplier={1}>{value}</T>
         <T size={14} c={dark ? C.soft : C.grey} numberOfLines={1}>{note}</T>
       </View>
       <Press accessibilityLabel={`${side === 'from' ? 'Pay with' : 'Get'} ${COINS[coin].symbol}. Change`} onPress={() => setPick(side)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 24, paddingLeft: 6, paddingRight: 14, backgroundColor: dark ? 'rgba(255,255,255,0.16)' : C.mist }}>
-        <CoinOn c={coin} size={34} ring={dark ? '#3A4A6B' : C.mist} /><T size={16} w="s" c={dark ? C.white : C.ink}>{COINS[coin].symbol}</T>
+        <CoinOn c={coin} size={34} ring={dark ? '#3A4A6B' : C.mist} /><T size={16} w="s" c={dark ? C.white : C.text}>{COINS[coin].symbol}</T>
       </Press>
     </View>
   );

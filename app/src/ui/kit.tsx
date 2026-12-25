@@ -4,10 +4,21 @@ import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp,
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { COIN_IDS, COINS, type Coin, type Net } from '@/lib/coins';
 
-export const C = {
-  ink: '#07090E', night: '#06080D', white: '#FFFFFF', mist: '#EEF1F5', line: '#DDE2E9',
-  grey: '#5C6575', soft: '#D3DBE8', steel: '#A9B7CE', deep: '#2B4A8C', red: '#B3271A', redSoft: '#FFD9D3', green: '#1B6B48',
+const LIGHT = {
+  /** pages, cards on a dark header, round holders on grey, soft blocks */
+  paper: '#FFFFFF', card: '#FFFFFF', chip: '#FFFFFF', mist: '#EEF1F5', line: '#DDE2E9',
+  text: '#07090E', grey: '#5C6575', solid: '#07090E', onSolid: '#FFFFFF', night: '#06080D',
+  red: '#B3271A', green: '#1B6B48', spark: '#2B4A8C',
 };
+const DARK: typeof LIGHT = {
+  paper: '#000000', card: '#14171D', chip: '#2A303B', mist: '#14171D', line: '#2D333E',
+  text: '#F3F5F9', grey: '#98A2B3', solid: '#FFFFFF', onSolid: '#07090E', night: '#000000',
+  red: '#FF8F80', green: '#5FCB9D', spark: '#8FB0F5',
+};
+/** Colours. The first group never changes, the rest follows the light or dark theme. */
+export const C = { ink: '#07090E', white: '#FFFFFF', soft: '#D3DBE8', steel: '#A9B7CE', deep: '#2B4A8C', stop: '#B3271A', redSoft: '#FFD9D3', dark: false, ...LIGHT };
+/** Call before drawing. The app root draws everything again when the theme changes. */
+export const applyTheme = (dark: boolean) => { Object.assign(C, dark ? DARK : LIGHT, { dark }); };
 const FONT = { r: 'Geist_400Regular', m: 'Geist_500Medium', s: 'Geist_600SemiBold' };
 
 export const IMG = {
@@ -28,7 +39,7 @@ const PHOTO: Record<string, ImageSource> = {
 
 interface TProps extends TextProps { size?: number; w?: 'r' | 'm' | 's'; c?: string; center?: boolean; lh?: number }
 /** Large type is set tight, small type normally. Text follows the phone's font size setting. */
-export function T({ size = 16, w = 'r', c = C.ink, center, lh, style, ...rest }: TProps) {
+export function T({ size = 16, w = 'r', c = C.text, center, lh, style, ...rest }: TProps) {
   const s: TextStyle = {
     fontFamily: FONT[w], fontSize: size, color: c, letterSpacing: size >= 40 ? -size * 0.022 : size >= 20 ? -size * 0.012 : 0,
     lineHeight: Math.round(size * (lh ?? (size >= 30 ? 1.08 : 1.4))), textAlign: center ? 'center' : 'left',
@@ -53,12 +64,15 @@ const ICONS = {
   edit: 'M4 20 H8 L19 9 L15 5 L4 16 Z M13 7 L17 11', keypad: 'M6 5h.01 M12 5h.01 M18 5h.01 M6 11h.01 M12 11h.01 M18 11h.01 M6 17h.01 M12 17h.01 M18 17h.01', save: 'M7 4 H17 V20 L12 16 L7 20 Z',
   block: 'M12 3 L20 7.500 V16.500 L12 21 L4 16.500 V7.500 Z M4 7.500 L12 12 L20 7.500 M12 12 V21',
   download: 'M12 3.500 V15 M7.500 10.500 L12 15 L16.500 10.500 M4.500 16 V18 A2.500 2.500 0 0 0 7 20.500 H17 A2.500 2.500 0 0 0 19.500 18 V16',
+  eye: 'M2.500 12 C5 7.500 8.300 5.500 12 5.500 C15.700 5.500 19 7.500 21.500 12 C19 16.500 15.700 18.500 12 18.500 C8.300 18.500 5 16.500 2.500 12 Z M12 9 A3 3 0 1 1 12 15 A3 3 0 0 1 12 9',
+  eyeOff: 'M2.500 9 C5 12.500 8.300 14.500 12 14.500 C15.700 14.500 19 12.500 21.500 9 M5.500 12.200 L3.500 15 M9.500 14.200 L8.600 17.600 M14.500 14.200 L15.400 17.600 M18.500 12.200 L20.500 15',
+  moon: 'M20 14.200 A8.300 8.300 0 1 1 9.800 4 A6.600 6.600 0 0 0 20 14.200 Z',
   share: 'M12 15 V4 M7.500 8 L12 3.500 L16.500 8 M5 13 V18 A2.500 2.500 0 0 0 7.500 20.500 H16.500 A2.500 2.500 0 0 0 19 18 V13',
   reload: 'M20 12 A8 8 0 1 1 17.500 6.200 M20 4 V9 H15',
   file: 'M6 3 H14 L18 7 V21 H6 Z M9 12 H15 M9 16 H15', torch: 'M8 3 H16 V7 L14 11 V21 H10 V11 L8 7 Z',
 };
 export type IconName = keyof typeof ICONS;
-export const Icon = ({ n, size = 22, c = C.ink, w = 1.8 }: { n: IconName; size?: number; c?: string; w?: number }) => (
+export const Icon = ({ n, size = 22, c = C.text, w = 1.8 }: { n: IconName; size?: number; c?: string; w?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"><Path d={ICONS[n]} stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );
 export const Mark = ({ size = 30, c = C.white, w = 5.6 }: { size?: number; c?: string; w?: number }) => (
@@ -82,15 +96,15 @@ const center: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 
 export const IconBtn = ({ n, label, onPress, light }: { n: IconName; label: string; onPress: () => void; light?: boolean }) => (
   <Press accessibilityLabel={label} onPress={onPress} style={[{ width: 48, height: 48, borderRadius: 24 }, center, light ? { backgroundColor: C.mist } : GLASS]}>
-    <Icon n={n} size={21} c={light ? C.ink : C.white} />
+    <Icon n={n} size={21} c={light ? C.text : C.white} />
   </Press>
 );
 
 /** kind: white and glass sit on dark backgrounds; ink and mist sit on white. */
 export function Btn({ title, onPress, kind = 'ink', disabled, busy }: { title: string; onPress: () => void; kind?: 'white' | 'ink' | 'mist' | 'glass' | 'plain' | 'plainLight'; disabled?: boolean; busy?: boolean }) {
   const look: Record<string, [ViewStyle, string]> = {
-    white: [{ backgroundColor: C.white }, C.ink], ink: [{ backgroundColor: C.ink }, C.white], mist: [{ backgroundColor: C.mist }, C.ink],
-    glass: [GLASS, C.white], plain: [{}, C.ink], plainLight: [{}, C.white],
+    white: [{ backgroundColor: C.white }, C.ink], ink: [{ backgroundColor: C.solid }, C.onSolid], mist: [{ backgroundColor: C.mist }, C.text],
+    glass: [GLASS, C.white], plain: [{}, C.text], plainLight: [{}, C.white],
   };
   const [box, color] = look[kind]!;
   const plain = kind.startsWith('plain');
@@ -139,7 +153,7 @@ const COIN: Record<'usdc' | 'usdt' | 'eth' | 'btc' | 'bnb' | 'sol' | 'trx', { bg
 export const CoinMark = ({ c, size = 48 }: { c: Coin; size?: number }) => {
   const k = c === 'eth1' ? 'eth' : c, { bg, paths } = COIN[k];
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: k === 'sol' && C.dark ? '#1E232C' : bg, overflow: 'hidden' }}>
       <Svg width={size} height={size} viewBox={k === 'sol' ? '-5 -5 34 34' : '0 0 32 32'}>
         {k === 'sol' && <Defs><LinearGradient id="sol" x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor="#9945FF" /><Stop offset="0.5" stopColor="#5C9FE0" /><Stop offset="1" stopColor="#14F195" /></LinearGradient></Defs>}
         {paths.map(([d, o]) => <Path key={d} d={d} fill={k === 'sol' ? 'url(#sol)' : C.white} fillOpacity={o ?? 1} />)}
@@ -149,11 +163,11 @@ export const CoinMark = ({ c, size = 48 }: { c: Coin; size?: number }) => {
 };
 /** A network's own logo. All but Base are known by their main coin. */
 export function NetMark({ n, size = 20 }: { n: Net; size?: number }) {
-  if (n === 'base') return <Svg width={size} height={size} viewBox="0 0 111 111"><Path fill="#0052FF" d="M54.921 110.034C85.359 110.034 110.034 85.402 110.034 55.017C110.034 24.632 85.359 0 54.921 0C26.043 0 2.353 22.171 0 50.392H72.847V59.642H0C2.353 87.863 26.043 110.034 54.921 110.034Z" /></Svg>;
+  if (n === 'base') return <Svg width={size} height={size} viewBox="0 0 111 111"><Circle cx={55} cy={55} r={52} fill={C.white} /><Path fill="#0052FF" d="M54.921 110.034C85.359 110.034 110.034 85.402 110.034 55.017C110.034 24.632 85.359 0 54.921 0C26.043 0 2.353 22.171 0 50.392H72.847V59.642H0C2.353 87.863 26.043 110.034 54.921 110.034Z" /></Svg>;
   return <CoinMark c={({ eth: 'eth1', bnb: 'bnb', tron: 'trx', sol: 'sol', btc: 'btc' } as const)[n]} size={size} />;
 }
 /** The small network logo in the corner of a coin or a face, as in Trust Wallet and MetaMask. */
-export function Badged({ n, c, size, children, ring = C.white }: { n?: Net; c?: Coin; size: number; children: ReactNode; ring?: string }) {
+export function Badged({ n, c, size, children, ring = C.paper }: { n?: Net; c?: Coin; size: number; children: ReactNode; ring?: string }) {
   const b = Math.max(18, Math.round(size * 0.44));
   return (
     <View style={{ width: size, height: size }}>
@@ -171,18 +185,18 @@ export function SwapMark({ pay = '', get = '', size = 48 }: { pay?: string; get?
   return (
     <View style={{ width: size, height: size }}>
       <CoinMark c={a} size={k} />
-      <View style={{ position: 'absolute', right: -2, bottom: -2, borderRadius: size, borderWidth: 2, borderColor: C.white }}><CoinMark c={b} size={k} /></View>
+      <View style={{ position: 'absolute', right: -2, bottom: -2, borderRadius: size, borderWidth: 2, borderColor: C.paper }}><CoinMark c={b} size={k} /></View>
     </View>
   );
 }
 
-export const Bg = ({ img }: { img: ImageSource }) => <Image source={img} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" />;
+export const Bg = ({ img }: { img: ImageSource }) => <Image source={img} style={[StyleSheet.absoluteFill, { opacity: C.dark && img === IMG.hero ? 0.55 : 1 }]} contentFit="cover" contentPosition="top" />;
 
 export const Line = ({ label, value, dark, onPress }: { label: string; value: string; dark?: boolean; onPress?: () => void }) => {
   const row = (
     <View accessible={!onPress} accessibilityLabel={onPress ? undefined : `${label}: ${value}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 20, paddingVertical: 11 }}>
       <T size={16} c={dark ? C.steel : C.grey}>{label}</T>
-      <T size={16} w="m" c={dark ? C.white : C.ink} style={{ flexShrink: 1, textAlign: 'right', textDecorationLine: onPress ? 'underline' : 'none' }}>{value}</T>
+      <T size={16} w="m" c={dark ? C.white : C.text} style={{ flexShrink: 1, textAlign: 'right', textDecorationLine: onPress ? 'underline' : 'none' }}>{value}</T>
     </View>
   );
   return onPress ? <Press onPress={onPress} accessibilityLabel={`${label}: ${value}`}>{row}</Press> : row;
@@ -190,14 +204,14 @@ export const Line = ({ label, value, dark, onPress }: { label: string; value: st
 
 /** A round glass button with a plus, to add a person. */
 export function GlassPlus({ size, dark, label, onPress }: { size: number; dark?: boolean; label: string; onPress: () => void }) {
-  const r = size / 2, id = dark ? 'gd' : 'gl', [hi, lo, edge] = dark ? ['0.34', '0.08', 'rgba(255,255,255,0.42)'] : ['0.10', '0.24', 'rgba(43,74,140,0.28)'], tint = dark ? C.white : C.deep;
+  const r = size / 2, id = dark ? 'gd' : 'gl', [hi, lo, edge] = dark ? ['0.34', '0.08', 'rgba(255,255,255,0.42)'] : ['0.10', '0.24', C.dark ? 'rgba(255,255,255,0.3)' : 'rgba(43,74,140,0.28)'], tint = dark || C.dark ? C.white : C.deep;
   return (
     <Press accessibilityLabel={label} onPress={onPress} style={[{ width: size, height: size, borderRadius: r, overflow: 'hidden' }, center]}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs><LinearGradient id={id} x1="0" y1="0" x2="0.7" y2="1"><Stop offset="0" stopColor={tint} stopOpacity={hi} /><Stop offset="1" stopColor={tint} stopOpacity={lo} /></LinearGradient></Defs>
         <Circle cx={r} cy={r} r={r - 0.75} fill={`url(#${id})`} stroke={edge} strokeWidth={1.5} />
       </Svg>
-      <Icon n="plus" size={size * 0.4} c={dark ? C.white : C.ink} w={1.9} />
+      <Icon n="plus" size={size * 0.4} c={dark ? C.white : C.text} w={1.9} />
     </Press>
   );
 }

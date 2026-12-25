@@ -35,9 +35,11 @@ function qrPath(text: string) {
 export function Qr({ text, size, logo }: { text: string; size: number; logo?: ReactNode }) {
   const { dots, eyes, n } = useMemo(() => qrPath(text), [text]);
   return (
-    <View accessible accessibilityLabel="QR code of your address" style={{ width: size, height: size }}>
+    <View accessible accessibilityLabel="QR code of your address" style={C.dark ? { padding: 18, borderRadius: 30, backgroundColor: C.white } : undefined}>
+      <View style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox={`0 0 ${n} ${n}`}><Path d={dots} fill={C.ink} /><Path d={eyes} fill={C.ink} fillRule="evenodd" /></Svg>
       <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>{logo ?? <Mark size={size * 0.15} c={C.ink} w={6} />}</View>
+      </View>
     </View>
   );
 }
@@ -142,7 +144,7 @@ function Code({ c, saved }: { c: Coin; saved?: string }) {
       <Header title={kept?.label ?? 'Receive'} />
       <Card code={code} c={c} address={address} sum={amount > 0n ? usd(amount) : ''} ref={card} />
       <Sheet open={naming} onClose={() => setNaming(false)} title="Save this code">
-        <TextInput value={label} onChangeText={setLabel} placeholder="Rent, salary, shop…" placeholderTextColor={C.grey} accessibilityLabel="Name for this code" maxLength={24} style={{ marginTop: 16, height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.ink }} />
+        <TextInput value={label} onChangeText={setLabel} placeholder="Rent, salary, shop…" placeholderTextColor={C.grey} accessibilityLabel="Name for this code" maxLength={24} style={{ marginTop: 16, height: 60, borderRadius: 24, backgroundColor: C.mist, paddingHorizontal: 20, fontSize: 17, fontFamily: 'Geist_500Medium', color: C.text }} />
         <View style={{ height: 12 }} /><Btn title="Save" disabled={!label.trim()} onPress={() => { saveCode(label, c, amount); setNaming(false); router.dismissTo('/home'); router.push('/account'); }} />
       </Sheet>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14 }}>

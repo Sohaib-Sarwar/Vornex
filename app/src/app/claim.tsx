@@ -43,7 +43,7 @@ export default function Claim() {
       <Header light title={done ? 'Claimed' : 'Money for you'} />
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <Image source={IMG.stand} contentFit="contain" style={{ width: '112%', aspectRatio: 1.32, alignSelf: 'center' }} />
-        {!facts && !error && <ActivityIndicator color={C.ink} />}
+        {!facts && !error && <ActivityIndicator color={C.text} />}
         {facts && facts.amount > 0n && <T size={56} w="m" center adjustsFontSizeToFit numberOfLines={1}>{usd(facts.amount)}</T>}
         {facts && facts.amount > 0n && <T size={20} w="m" c={C.grey} center>{local.show(facts.amount) ?? ''}</T>}
         <T size={17} c={C.grey} center style={{ marginTop: 10 }}>{line}</T>

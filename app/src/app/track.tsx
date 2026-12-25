@@ -73,7 +73,7 @@ export default function TrackScreen() {
           return (
             <View key={key} accessible accessibilityLabel={`${title}: ${done ? 'done' : 'waiting'}`} style={{ flexDirection: 'row', gap: 16, minHeight: i < 3 ? 50 : 28 }}>
               <View style={{ alignItems: 'center' }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C.white : 'transparent', borderWidth: done ? 0 : 1.5, borderColor: 'rgba(255,255,255,0.4)' }}>{done ? <Icon n="check" size={14} w={2.6} /> : next && <ActivityIndicator size={14} color={C.white} />}</View>
+                <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C.white : 'transparent', borderWidth: done ? 0 : 1.5, borderColor: 'rgba(255,255,255,0.4)' }}>{done ? <Icon n="check" size={14} w={2.6} c={C.ink} /> : next && <ActivityIndicator size={14} color={C.white} />}</View>
                 {i < 3 && <View style={{ flex: 1, width: 1.5, backgroundColor: i < at ? C.white : 'rgba(255,255,255,0.25)' }} />}
               </View>
               <T size={16} w="m" c={done ? C.white : C.steel} style={{ flex: 1, marginTop: 1 }}>{title}</T><T size={14} c={C.steel} style={{ marginTop: 3 }}>{note(t)}</T>
@@ -81,7 +81,7 @@ export default function TrackScreen() {
           );
         })}
       </View>
-      <View style={{ marginTop: 22, borderRadius: 24, backgroundColor: C.white, paddingHorizontal: 20, paddingVertical: 8 }}>
+      <View style={{ marginTop: 22, borderRadius: 24, backgroundColor: C.card, paddingHorizontal: 20, paddingVertical: 8 }}>
         <Row label="Transaction hash" full={t.hash} />
         {t.block !== null && <Line label="Confirmations" value={group(String(t.confirmations))} />}
         {t.at && <Line label="Time" value={age(t.at, now)} />}

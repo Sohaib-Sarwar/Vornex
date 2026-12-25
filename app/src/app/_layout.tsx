@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { Intro } from '@/ui/intro';
-import { C } from '@/ui/kit';
+import { applyTheme, C } from '@/ui/kit';
 import { setPending, usePending } from '@/lib/pending';
 import { getState, lock, refresh, start, useStore } from '@/lib/store';
 
@@ -16,7 +16,8 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
   const [fonts, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
-  const { ready, mode, locked } = useStore();
+  const { ready, mode, locked, dark } = useStore();
+  applyTheme(dark);
   const [intro, setIntro] = useState(true);
   const loaded = ready && (fonts || !!fontError);
 
@@ -46,7 +47,7 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.night }, animation: 'slide_from_right' }}>
+      <Stack key={dark ? 'dark' : 'light'} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.night }, animation: 'slide_from_right' }}>
         <Stack.Protected guard={mode === 'none'}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
           <Stack.Screen name="create" />

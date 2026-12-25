@@ -9,13 +9,13 @@ import { Bg, C, IconBtn, T } from './kit';
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
 /** Colours the clock and battery for the screen in front. Hidden tabs stay mounted, so they must not have a say. */
-export const Clock = ({ dark }: { dark?: boolean }) => (useIsFocused() ? <StatusBar style={dark ? 'dark' : 'light'} /> : null);
+export const Clock = ({ dark }: { dark?: boolean }) => (useIsFocused() ? <StatusBar style={dark && !C.dark ? 'dark' : 'light'} /> : null);
 
 export function Header({ title, light, right }: { title?: string; light?: boolean; right?: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: 8 }}>
       <IconBtn n="back" label="Back" onPress={goBack} light={light} />
-      <T size={18} w="m" c={light ? C.ink : C.white} center style={{ flex: 1 }} accessibilityRole="header">{title ?? ''}</T>
+      <T size={18} w="m" c={light ? C.text : C.white} center style={{ flex: 1 }} accessibilityRole="header">{title ?? ''}</T>
       {right ?? <View style={{ width: 48 }} />}
     </View>
   );
@@ -44,11 +44,11 @@ export function useTopBar(color: string, img?: ImageSource) {
 /** One scrolling page with an optional fixed footer. Content is centred and capped on wide screens. */
 export function Page({ children, footer, light, img, scroll = true }: { children: ReactNode; footer?: ReactNode; light?: boolean; img?: ImageSource; scroll?: boolean }) {
   const inset = useSafeAreaInsets();
-  const top = useTopBar(light ? C.white : C.night, img), fit = useFit();
+  const top = useTopBar(light ? C.paper : C.night, img), fit = useFit();
   const wide = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
   const pad = { paddingTop: inset.top + 10, paddingHorizontal: 22 };
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: light ? C.white : C.night }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: light ? C.paper : C.night }}>
       <Clock dark={light} />
       {img && <Bg img={img} />}
       {scroll
@@ -63,5 +63,5 @@ export function Page({ children, footer, light, img, scroll = true }: { children
 /** The white sheet that rises over a dark header and fills the rest of the page. */
 export function Rise({ children }: { children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
-  return <View style={{ flex: 1, marginTop: 20, marginHorizontal: -22, marginBottom: -24, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.white, paddingHorizontal: 22, paddingTop: 18, paddingBottom: bottom + 18 }}>{children}</View>;
+  return <View style={{ flex: 1, marginTop: 20, marginHorizontal: -22, marginBottom: -24, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: C.paper, paddingHorizontal: 22, paddingTop: 18, paddingBottom: bottom + 18 }}>{children}</View>;
 }

@@ -35,7 +35,7 @@ function Spark({ points = [] }: { points?: number[] }) {
   const xy = points.map((p, i) => `${((i / (points.length - 1)) * w).toFixed(1)} ${(74 - ((p - lo) / (hi - lo || 1)) * 64).toFixed(1)}`);
   return (
     <Svg width={84} height={34} viewBox={`0 0 ${w} 84`} preserveAspectRatio="none" accessibilityLabel="Price over the last 24 hours">
-      <Path d={`M${xy.join('L')}`} stroke={C.deep} strokeWidth={2.4} fill="none" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <Path d={`M${xy.join('L')}`} stroke={C.spark} strokeWidth={2.4} fill="none" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </Svg>
   );
 }
@@ -60,7 +60,7 @@ function Converter() {
   const chip = (side: 'from' | 'to', u: Unit, dark: boolean) => (
     <Press accessibilityLabel={`${side === 'from' ? 'From' : 'To'} ${unitName(u)}. Change`} onPress={() => setPick(side)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 46, borderRadius: 23, paddingLeft: isCoin(u) ? 7 : 18, paddingRight: 14, backgroundColor: dark ? 'rgba(255,255,255,0.16)' : C.mist }}>
       {isCoin(u) && <CoinMark c={u} size={32} />}
-      <T size={16} w="s" c={dark ? C.white : C.ink}>{unitName(u)}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={14} c={dark ? C.white : C.ink} w={2.4} /></View>
+      <T size={16} w="s" c={dark ? C.white : C.text}>{unitName(u)}</T><View style={{ transform: [{ rotate: '90deg' }] }}><Icon n="next" size={14} c={dark ? C.white : C.text} w={2.4} /></View>
     </Press>
   );
   return (
@@ -73,14 +73,14 @@ function Converter() {
       <View style={{ height: 8, zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Press accessibilityLabel="Switch direction" onPress={() => { setFrom(to); setTo(from); }} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.ink, borderWidth: 3, borderColor: '#22314F', alignItems: 'center', justifyContent: 'center' }}><Icon n="swap" size={19} c={C.white} /></Press>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 26, paddingLeft: 20, paddingRight: 12, minHeight: 84, backgroundColor: C.white }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 26, paddingLeft: 20, paddingRight: 12, minHeight: 84, backgroundColor: C.card }}>
         <T size={result.length > 10 ? 27 : 36} w="m" numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ flex: 1 }} accessibilityLiveRegion="polite">{result}</T>
         {chip('to', to, false)}
       </View>
       <Sheet open={!!pick} onClose={() => setPick(null)} title={pick === 'from' ? 'From' : 'To'}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
           {LIST.map((c) => { const on = (pick === 'from' ? from : to) === c; return (
-            <Press key={c} accessibilityLabel={COINS[c].name} onPress={() => choose(c)} style={{ flexGrow: 1, flexBasis: '30%', minHeight: 54, borderRadius: 20, backgroundColor: on ? C.ink : C.mist, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}><CoinMark c={c} size={32} /><T size={15} w="s" c={on ? C.white : C.ink}>{COINS[c].symbol}</T></Press>
+            <Press key={c} accessibilityLabel={COINS[c].name} onPress={() => choose(c)} style={{ flexGrow: 1, flexBasis: '30%', minHeight: 54, borderRadius: 20, backgroundColor: on ? C.solid : C.mist, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}><CoinMark c={c} size={32} /><T size={15} w="s" c={on ? C.onSolid : C.text}>{COINS[c].symbol}</T></Press>
           ); })}
         </View>
         <CurrencyRows value={pick === 'from' ? (from as never) : (to as never)} onPick={choose} />

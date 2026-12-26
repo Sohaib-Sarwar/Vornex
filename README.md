@@ -188,4 +188,4 @@ Server keys go in environment variables; [.env.example](.env.example) lists them
 
 ---
 
-<div align="center"><sub>Muhammad Sohaib Sarwar and team, BESE-14A. CS-484 Information Security, NUST SEECS, Fall 2026.</sub></div>
+<div align="center"><sub>Muhammad Sohaib Sarwar, BESE-14A. CS-484 Information Security, NUST SEECS, Fall 2026.</sub></div>
